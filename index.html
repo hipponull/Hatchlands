@@ -250,7 +250,8 @@ function loadSave(data){
   }catch(e){}
   return defSave();
 }
-function save(){try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}}
+var noSave=false;
+function save(){if(noSave)return;try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}}
 function totalFound(){var n=0;S.found.forEach(function(z){z.forEach(function(v){n+=v;});});return n;}
 function level(){return 1+totalFound();}
 function baseSpeed(){return 7.5*(1+TREADS[S.tread].bonus)*(1+.04*(level()-1));}
@@ -1322,6 +1323,7 @@ function panelStart(){
     [2,3,4,5,6,7,8,9,10,11,12].map(function(n){return '<button class="chip" data-act="tbl" data-n="'+n+'" aria-pressed="'+(S.tables.indexOf(n)>=0)+'">'+n+'×</button>';}).join('')+'</div>'+
     '<div class="row"><span>Maths questions</span><button class="chip" data-act="maths" aria-pressed="'+S.maths+'">'+(S.maths?'On':'Off')+'</button></div>'+
     '<div class="row"><span>Sound</span><button class="chip" data-act="sound" aria-pressed="'+S.sound+'">'+(S.sound?'On':'Off')+'</button></div>'+
+    '<div class="row"><span>Backup</span><span><button class="chip" data-act="backup">Save to Files</button> <button class="chip" data-act="restore">Load</button></span></div>'+
     '<div class="how"><b>Left thumb</b> walks. <b>Right thumb</b> looks around. The <b>purple button</b> jumps. Treadmills make you faster. Hatched animals pay you coins again and again. Each nest has one sleepy <b>guardian</b>. Grab an egg and it wakes up and chases you! Run the egg to the <b>pen</b> in the Safe Zone. It hatches into an animal after 2 or 4 minutes, and animals in your pen keep earning coins. From level 4, Santa-hat eggs go to the <b>reindeer</b> for power-ups. Buy faster treadmills at the <b>store</b> by solving two sums.</div>'+
     '<div class="actions"><button class="link" data-act="reset">Start again from zero</button><button class="go" data-act="play">'+(first?'Play':'Resume')+'</button></div>');
   document.body.classList.add('menu');
@@ -1356,7 +1358,25 @@ function doBuy(i){
   if(t&&i>S.tread&&S.coins>=t.cost){S.coins-=t.cost;S.tread=i;save();updateHud();sfx.buy();panelTread('You are now running on the '+t.n+'!');}
   else panelTread();
 }
+function flashBtn(b,t){if(!b)return;var o=b.dataset.o||b.textContent;b.dataset.o=o;b.textContent=t;setTimeout(function(){b.textContent=o;},2500);}
 var handlers={
+  backup:function(b){
+    save();var txt=JSON.stringify({hatchlands:1,saved:new Date().toISOString(),data:S}),name='Hatchlands-backup.json';
+    var file=null;try{file=new File([txt],name,{type:'application/json'});}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Hatchlands backup'}).catch(function(){});return;}
+    try{var u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);flashBtn(b,'Saved');}
+    catch(e){flashBtn(b,'Not supported here');}
+  },
+  restore:function(b){
+    var i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';
+    i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;var r=new FileReader();
+      r.onload=function(){try{var o=JSON.parse(r.result),d=o&&o.data?o.data:o;
+        if(!d||!d.found||typeof d.coins!=='number')throw 0;
+        noSave=true;localStorage.setItem(SKEY,JSON.stringify(d));flashBtn(b,'Loaded!');setTimeout(function(){location.reload();},600);
+      }catch(e){flashBtn(b,'Not a Hatchlands backup');}};
+      r.readAsText(f);};
+    i.click();
+  },
   tbl:function(b){var n=+b.dataset.n,i=S.tables.indexOf(n);if(i>=0){if(S.tables.length>1)S.tables.splice(i,1);}else S.tables.push(n);S.tables.sort(function(a,c){return a-c;});b.setAttribute('aria-pressed',S.tables.indexOf(n)>=0);save();},
   maths:function(b){S.maths=!S.maths;b.setAttribute('aria-pressed',S.maths);b.textContent=S.maths?'On':'Off';save();},
   sound:function(b){S.sound=!S.sound;b.setAttribute('aria-pressed',S.sound);b.textContent=S.sound?'On':'Off';save();if(S.sound){audio();sfx.pop();}},

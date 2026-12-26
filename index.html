@@ -1432,6 +1432,7 @@ function panelStart(){
     '<div class="row"><span>Maths questions</span><button class="chip" data-act="maths" aria-pressed="'+S.maths+'">'+(S.maths?'On':'Off')+'</button></div>'+
     '<div class="row"><span>Sound</span><button class="chip" data-act="sound" aria-pressed="'+S.sound+'">'+(S.sound?'On':'Off')+'</button></div>'+
     '<div class="row"><span>Backup</span><span><button class="chip" data-act="backup">Save to Files</button> <button class="chip" data-act="restore">Load</button></span></div>'+
+    '<p class="ver" style="text-align:left;margin:4px 0 8px">On this device now: '+totalFound()+' animals, '+fmtN(S.coins)+' coins</p>'+
     '<div class="how"><b>Left thumb</b> walks. <b>Right thumb</b> looks around. The <b>purple button</b> jumps. Treadmills make you faster. Hatched animals pay you coins again and again. Each nest has one sleepy <b>guardian</b>. Grab an egg and it wakes up and chases you! Run the egg to the <b>pen</b> in the Safe Zone. It hatches into an animal after 2 or 4 minutes, and animals in your pen keep earning coins. From level 4, Santa-hat eggs go to the <b>reindeer</b> for power-ups. Buy faster treadmills at the <b>store</b> by solving two sums.</div>'+
     '<div class="actions"><button class="link" data-act="reset">Start again from zero</button><button class="go" data-act="play">'+(first?'Play':'Resume')+'</button></div>');
   document.body.classList.add('menu');
@@ -1477,12 +1478,15 @@ var handlers={
     catch(e){flashBtn(b,'Not supported here');}
   },
   restore:function(b){
-    var i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';
+    var i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain,*/*';i.style.cssText='position:fixed;left:-9999px;opacity:0';document.body.appendChild(i);
     i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;var r=new FileReader();
       r.onload=function(){try{var o=JSON.parse(r.result),d=o&&o.data?o.data:o;
         if(!d||!d.found||typeof d.coins!=='number')throw 0;
-        noSave=true;localStorage.setItem(SKEY,JSON.stringify(d));flashBtn(b,'Loaded!');setTimeout(function(){location.reload();},600);
+        var n=0;d.found.forEach(function(z){z.forEach(function(v){n+=v;});});
+        noSave=true;localStorage.setItem(SKEY,JSON.stringify(d));
+        flashBtn(b,'Loaded '+n+' animals, '+fmtN(d.coins)+' coins');setTimeout(function(){location.reload();},2200);
       }catch(e){flashBtn(b,'Not a Hatchlands backup');}};
+      r.onerror=function(){flashBtn(b,'Could not read the file');};
       r.readAsText(f);};
     i.click();
   },
@@ -1581,7 +1585,7 @@ function updateBoostHud(){
 }
 
 /* ---------- the coin vault: tap the coin counter ---------- */
-var VERSION='2026.12.27-a';
+var VERSION='2026.12.27-b';
 var vaultOn=false,vScene=new THREE.Scene(),vCam=new THREE.PerspectiveCamera(60,1,.1,200),vAng=.6,vPitch=.42,vDist=24,vBuilt=false,vPile=null,vPets=[];
 function vaultBuild(){
   vScene.background=new THREE.Color(0x24110a);vScene.fog=new THREE.Fog(0x24110a,50,130);

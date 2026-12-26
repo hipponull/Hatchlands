@@ -1588,7 +1588,7 @@ function updateBoostHud(){
 }
 
 /* ---------- the coin vault: tap the coin counter ---------- */
-var VERSION='2026.12.27-d';
+var VERSION='2026.12.27-e';
 function showUpdate(){
   if(document.getElementById('upd'))return;var d=document.createElement('button');d.id='upd';d.textContent='New version ready. Tap to update';
   d.style.cssText='position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));padding:12px 20px;border:0;border-radius:999px;background:#2dbb7a;color:#fff;font:700 18px var(--font-display);box-shadow:0 4px 0 #1a7a4d';
@@ -1621,7 +1621,8 @@ function vaultBuild(){
   /* chests and gold bars around the room, bigger and more of them as you get richer (set in vaultFill) */
   vBuilt=true;
 }
-var vDecor=[];
+var vDecor=[],vTossMesh=null,vToss=[],vTR=5,vTH=3,vTi=0,vTm=new THREE.Matrix4(),vTq=new THREE.Quaternion(),vTe=new THREE.Euler(),vTp=new THREE.Vector3(),vTs=new THREE.Vector3(1,1,1),vTz=new THREE.Vector3(0,0,0);
+function pileH(x,z){var r=Math.hypot(x,z);return vTH*Math.pow(Math.max(0,1-r/vTR),1.25);}
 function vaultFill(){
   if(!vBuilt)vaultBuild();
   if(vPile){vScene.remove(vPile);}vDecor.forEach(function(o){vScene.remove(o);});vDecor=[];vPets.forEach(function(q){vScene.remove(q.sp);});vPets=[];
@@ -1645,8 +1646,12 @@ function vaultFill(){
     var gl=new THREE.Mesh(new THREE.BoxGeometry(2.7,.5,1.7),gm);gl.position.y=1.7;ch.add(gl);
     var a4=c/Math.max(1,nc)*6.28+.4;ch.position.set(Math.cos(a4)*(R+7+(c%2)*3),0,Math.sin(a4)*(R+7+(c%2)*3));ch.rotation.y=-a4+Math.PI/2;vScene.add(ch);vDecor.push(ch);}
   /* your hatched animals hang out on the pile */
-  S.pets.slice(-14).forEach(function(pt,i){var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(ZONES[pt.z].animals[pt.i][0]),fog:false,depthWrite:false}));sp.scale.set(2.2,2.2,1);vScene.add(sp);
-    vPets.push({sp:sp,a:rnd()*6.28,r:R*.35+rnd()*R*.7,ph:rnd()*6,R:R,H:H});});
+  S.pets.slice(-24).forEach(function(pt,i){var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(ZONES[pt.z].animals[pt.i][0]),fog:false,depthWrite:false}));sp.scale.set(2.2,2.2,1);vScene.add(sp);
+    vPets.push({sp:sp,a:rnd()*6.28,w:(rnd()<.5?-1:1)*(.2+rnd()*.5),r:R*.3+rnd()*R*.75,rv:(rnd()-.5)*.8,ph:rnd()*6,sz:2+rnd()*.6,tt:rnd()*1.2,R:R,H:H});});
+  /* coins the animals toss around */
+  if(vTossMesh)vScene.remove(vTossMesh);
+  vTossMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(.55,.55,.14,12),gm,90);vTossMesh.frustumCulled=false;vScene.add(vTossMesh);
+  vToss=[];for(var tq=0;tq<90;tq++)vToss.push({a:false,x:0,y:0,z:0,vx:0,vy:0,vz:0,rx:0,rz:0,sx:0,sz:0});vTR=R;vTH=H;
   vDist=Math.min(40,Math.max(20,R*2.2+10));
   $('#vaultAmt').textContent=bigWords(S.coins);
   $('#vaultFull').textContent=bigFull(S.coins);
@@ -1655,7 +1660,19 @@ function vaultFill(){
 function vaultUpdate(dt){
   if(!vDrag)vAng+=dt*.12;
   vCam.position.set(Math.cos(vAng)*vDist,vDist*Math.sin(vPitch)+4,Math.sin(vAng)*vDist);vCam.lookAt(0,vPile?Math.min(6,vDist*.12):2,0);
-  vPets.forEach(function(q){q.a+=dt*.25;var r=q.r,h=q.H*Math.pow(Math.max(0,1-r/q.R),1.25);q.sp.position.set(Math.cos(q.a)*r,h+1.6+Math.abs(Math.sin(T*3+q.ph))*.4,Math.sin(q.a)*r);});
+  vPets.forEach(function(q){
+    q.a+=dt*q.w;q.r+=q.rv*dt;if(q.r<q.R*.2||q.r>q.R*1.05)q.rv=-q.rv;
+    var x=Math.cos(q.a)*q.r,z=Math.sin(q.a)*q.r,hop=Math.abs(Math.sin(T*5+q.ph));
+    q.sp.position.set(x,pileH(x,z)+q.sz*.5+hop*1.3,z);q.sp.scale.set(q.sz*(1+.12*(1-hop)),q.sz*(1-.14*(1-hop)+.1*hop),1);
+    q.tt-=dt;
+    if(q.tt<=0){q.tt=.35+Math.random()*.9;var n=1+(Math.random()<.5?1:0);
+      for(var k=0;k<n;k++){var c=vToss[vTi=(vTi+1)%vToss.length];c.a=true;c.x=x;c.y=q.sp.position.y+.4;c.z=z;var an=Math.random()*6.28,sp=2+Math.random()*4;c.vx=Math.cos(an)*sp;c.vz=Math.sin(an)*sp;c.vy=7+Math.random()*6;c.rx=Math.random()*6;c.rz=Math.random()*6;c.sx=(Math.random()-.5)*14;c.sz=(Math.random()-.5)*14;}}
+  });
+  for(var i=0;i<vToss.length;i++){var c=vToss[i];
+    if(c.a){c.vy-=24*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;c.rx+=c.sx*dt;c.rz+=c.sz*dt;if(c.y<pileH(c.x,c.z)+.25&&c.vy<0)c.a=false;}
+    if(c.a){vTe.set(c.rx,0,c.rz);vTq.setFromEuler(vTe);vTp.set(c.x,c.y,c.z);vTm.compose(vTp,vTq,vTs);}else{vTp.set(0,-50,0);vTm.compose(vTp,vTq,vTz);}
+    vTossMesh.setMatrixAt(i,vTm);}
+  if(vTossMesh)vTossMesh.instanceMatrix.needsUpdate=true;
 }
 var vDrag=false,vLX=0,vLY=0;
 function vaultOpen(){
@@ -1734,5 +1751,3 @@ if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.r
 else start(window.claude&&window.claude.hot?window.claude.hot.data:null);
 })();
 </script>
-
-<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});</script>

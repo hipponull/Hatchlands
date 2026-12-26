@@ -72,6 +72,14 @@ body.menu #hud>*{visibility:hidden}
 .go:active{transform:translateY(3px);box-shadow:0 3px 0 var(--leaf-deep)}
 .go[disabled]{background:#cfd6ee;box-shadow:0 6px 0 #aeb8dc;color:#fff}
 .link{border:0;background:none;color:var(--ink-soft);font:600 16px var(--font-display);text-decoration:underline;min-height:44px;padding:0 6px}
+body.vaulting #hud{visibility:hidden}
+.ver{margin:10px 0 0;text-align:center;font:600 13px var(--font-body);color:var(--ink-soft,#6b7390);opacity:.85}
+#vault{position:fixed;inset:0;z-index:30;touch-action:none}
+.vamt{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom,0px));text-align:center;color:#ffe9a8;text-shadow:0 3px 0 #5a3a00,0 0 18px #ffb300;pointer-events:none;font:700 18px var(--font-display)}
+.vamt b{display:block;font-size:clamp(34px,9vw,64px);line-height:1.05}
+.vamt small{display:block;font-size:16px;opacity:.9}
+.vamt span{display:block;font-size:15px;opacity:.85}
+.pill:has(#coins){cursor:pointer}
 .x{position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:0;background:#eef1ff;display:grid;place-items:center}
 .x svg{width:22px;height:22px;stroke:var(--ink-soft);stroke-width:3;stroke-linecap:round;fill:none}
 
@@ -167,7 +175,7 @@ body.menu #hud>*{visibility:hidden}
       <div class="tag warn" id="warn" hidden>Guardian chasing! Run to the pen</div><div class="tag safe" id="safeTag" hidden>Safe Zone</div><div class="tag carry" id="carryTag" hidden>Carrying an egg</div><div class="tag pu" id="puTag" hidden></div>
     </div>
     <div class="r btns">
-      <button class="hbtn" id="bAlbum" aria-label="Animal album"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span class="t">Album</span> <b id="albumCount">0/66</b></button>
+      <button class="hbtn" id="bAlbum" aria-label="Animal album"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span class="t">Album</span> <b id="albumCount">0/84</b></button>
       <button class="hbtn" id="bBoots" aria-label="Treadmill store"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></svg><span class="t">Treadmills</span></button>
       <button class="hbtn" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></button>
     </div>
@@ -180,6 +188,7 @@ body.menu #hud>*{visibility:hidden}
 </div>
 
 <div id="overlay" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div id="vault" hidden><button class="x" id="vaultClose" aria-label="Close" style="position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))">&#10005;</button><div class="vamt"><small>Your coin vault</small><b id="vaultAmt">0</b><span id="vaultSub"></span></div></div>
 <div id="loading">Loading Hatchlands...</div>
 
 <script>/**
@@ -197,7 +206,7 @@ var loading=$('#loading');
 if(!window.THREE){loading.textContent='The 3D engine could not load. Check the connection and reload the page.';return;}
 
 /* ---------- data ---------- */
-var ZLEN=150, HALF=22, NZ=11, SAFE_LEN=110, SBACK=106;
+var ZLEN=150, HALF=22, NZ=14, SAFE_LEN=110, SBACK=106;
 var ZONES=[
  {name:'Mossy Forest',sky:0x8fd6ff,fog:0xcdeeff,ground:0x6cc16a,ground2:0x58ad5a,glow:0x7dffb0,egg:0x58c47a,tint:'#dff6e4',edge:0x2f9a4b,mtn:0x5bb08a,
   animals:[['🐇','Rabbit'],['🦊','Fox'],['🦔','Hedgehog'],['🦉','Owl'],['🐿️','Squirrel'],['🐻','Bear']]},
@@ -220,11 +229,17 @@ var ZONES=[
  {name:'Enchanted Grove',sky:0xb48cff,fog:0xe0d0ff,ground:0x6fd08c,ground2:0x4fb0a0,glow:0xb0ff7a,egg:0xc86bff,tint:'#f2e0ff',edge:0x7a3fd0,mtn:0x8a6ac8,
   animals:[['🧚','Pixie'],['🐺','Dire wolf'],['🦅','Griffin'],['🐍','Basilisk'],['🦄','Unicorn'],['🌳','Treant']]},
  {name:'Dragon Keep',sky:0x3b2a5a,fog:0x7a5a8a,ground:0x4a4058,ground2:0x3a3248,glow:0xffd23f,egg:0xffc21a,tint:'#fff2c0',edge:0xffc21a,mtn:0x5a4a6a,
-  animals:[['🦇','Gargoyle'],['🔥','Phoenix'],['🐍','Hydra'],['🗿','Stone golem'],['🐲','Gold dragon'],['🐉','Elder wyrm']]}
+  animals:[['🦇','Gargoyle'],['🔥','Phoenix'],['🐍','Hydra'],['🗿','Stone golem'],['🐲','Gold dragon'],['🐉','Elder wyrm']]},
+ {name:'Shadow Peaks',sky:0x6a7a88,fog:0x8a98a4,ground:0x5a6a5e,ground2:0x4a5a50,glow:0xa0ffd0,egg:0x7affc0,tint:'#e0fff0',edge:0x5affb0,mtn:0x4a5a66,
+  animals:[['🧌','Stone troll'],['🐺','Warg'],['🕷️','Mirk spider'],['👻','Barrow wraith'],['🦅','Giant eagle'],['🐉','Cold drake']]},
+ {name:'Star Fields',sky:0x0b0b2a,fog:0x1c1c4a,ground:0x3b3a52,ground2:0x2e2d44,glow:0x7af0ff,egg:0x7af0ff,tint:'#dcf8ff',edge:0x7af0ff,mtn:0x3a3a6a,
+  animals:[['👽','Moon alien'],['🦑','Star squid'],['👾','Pixel bug'],['🐛','Comet worm'],['🤖','Rover bot'],['🐙','Void kraken']]},
+ {name:'Orc Wastes',sky:0x8a9a5a,fog:0xb0b87a,ground:0x6a6a44,ground2:0x55553a,glow:0xb0ff3a,egg:0x7ac83a,tint:'#eaffd0',edge:0x4a6a1a,mtn:0x5a5a3a,
+  animals:[['👹','Ogre'],['🧟','Orc grunt'],['🐗','Warboar'],['👺','Orc chief'],['🦏','War rhino'],['🐉','Siege wyrm']]}
 ];
 var TOTAL=ZONES.length*6;
-var PAY=[10,250,5000,1e5,2.5e6,1e8,5e9,5e11,5e13,5e15,5e17],MUL=[1,1,2,3,6,12];
-function fmtN(n){n=Math.floor(n);var u=[[1e18,'Qi'],[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];for(var i=0;i<u.length;i++){if(n>=u[i][0]){var v=n/u[i][0];return (v>=100?Math.round(v):v>=10?v.toFixed(1).replace(/\.0$/,''):v.toFixed(2).replace(/0$/,'').replace(/\.0$/,''))+u[i][1];}}return ''+n;}
+var PAY=[10,250,5000,1e5,2.5e6,1e8,5e9,5e11,5e13,5e15,5e17,5e19,5e21,5e23],TM=[1,50,2500],MUL=[1,1,2,3,6,12];
+function fmtN(n){n=Math.floor(n);var u=[[1e27,'Oc'],[1e24,'Sp'],[1e21,'Sx'],[1e18,'Qi'],[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];for(var i=0;i<u.length;i++){if(n>=u[i][0]){var v=n/u[i][0];return (v>=100?Math.round(v):v>=10?v.toFixed(1).replace(/\.0$/,''):v.toFixed(2).replace(/0$/,'').replace(/\.0$/,''))+u[i][1];}}return ''+n;}
 var TREADS=[
  {n:'Walking',bonus:0,cost:0},
  {n:'Wobbly Mat',bonus:.10,cost:300},
@@ -236,17 +251,19 @@ var TREADS=[
  {n:'Comet Tread',bonus:1.10,cost:5e10},
  {n:'Meteor Tread',bonus:1.40,cost:5e12},
  {n:'Warp Tread',bonus:1.90,cost:1e15},
- {n:'Light Tread',bonus:2.60,cost:1e17}
+ {n:'Light Tread',bonus:2.60,cost:1e17},
+ {n:'Nova Tread',bonus:3.60,cost:5e19},
+ {n:'Quasar Tread',bonus:5.00,cost:1e22}
 ];
 
 /* ---------- save ---------- */
 var SKEY='hatchlands-save-v1';
-function defSave(){return {coins:0,tread:0,found:ZONES.map(function(){return [0,0,0,0,0,0];}),tables:[2,3,4,5],time:0,pen:[],pets:[],maths:true,sound:true,right:0,started:false,view:'third'};}
+function defSave(){return {coins:0,tread:0,found:ZONES.map(function(){return [0,0,0,0,0,0];}),tables:[2,3,4,5],tiers:ZONES.map(function(){return 0;}),fT:ZONES.map(function(){return [[0,0,0,0,0,0],[0,0,0,0,0,0]];}),time:0,pen:[],pets:[],maths:true,sound:true,right:0,started:false,view:'third'};}
 var S=defSave();
 function loadSave(data){
   try{
     var raw=(data&&data.found)?data:JSON.parse(localStorage.getItem(SKEY)||'null');
-    if(raw&&raw.found&&raw.found.length<=ZONES.length){var d=defSave();for(var k in d){if(raw[k]!==undefined)d[k]=raw[k];}if(raw.tread===undefined&&raw.boots)d.tread=Math.min(TREADS.length-1,raw.boots);d.tread=clamp(d.tread|0,0,TREADS.length-1);d.view='third';while(d.found.length<ZONES.length)d.found.push([0,0,0,0,0,0]);return d;}
+    if(raw&&raw.found&&raw.found.length<=ZONES.length){var d=defSave();for(var k in d){if(raw[k]!==undefined)d[k]=raw[k];}if(raw.tread===undefined&&raw.boots)d.tread=Math.min(TREADS.length-1,raw.boots);d.tread=clamp(d.tread|0,0,TREADS.length-1);d.view='third';while(d.found.length<ZONES.length)d.found.push([0,0,0,0,0,0]);while(d.tiers.length<ZONES.length)d.tiers.push(0);while(d.fT.length<ZONES.length)d.fT.push([[0,0,0,0,0,0],[0,0,0,0,0,0]]);return d;}
   }catch(e){}
   return defSave();
 }
@@ -254,8 +271,8 @@ var noSave=false;
 function save(){if(noSave)return;try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}}
 function totalFound(){var n=0;S.found.forEach(function(z){z.forEach(function(v){n+=v;});});return n;}
 function level(){return 1+totalFound();}
-function baseSpeed(){return 7.5*(1+TREADS[S.tread].bonus)*(1+.04*(level()-1));}
-function speedMult(){return Math.min(4.5,baseSpeed()/7.5*(1+.8*boost)*(pu.turbo>0?1.5:1));}
+function baseSpeed(){return 7.5*(1+TREADS[S.tread].bonus)*(1+.04*Math.min(75,level()-1));}
+function speedMult(){return Math.min(9,baseSpeed()/7.5*(1+.8*boost)*(pu.turbo>0?1.5:1));}
 
 /* ---------- helpers ---------- */
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
@@ -283,7 +300,7 @@ var sun=new THREE.DirectionalLight(0xffffff,.65);sun.position.set(30,60,20);scen
 function resize(){
   var w=window.innerWidth,h=window.innerHeight;
   renderer.setSize(w,h,false);
-  camera.aspect=w/h;camera.updateProjectionMatrix();
+  camera.aspect=w/h;camera.updateProjectionMatrix();if(vCam){vCam.aspect=w/h;vCam.updateProjectionMatrix();}
 }
 window.addEventListener('resize',resize);resize();
 
@@ -365,7 +382,7 @@ var G={
 /* ground with zone colours */
 (function(){
   var L=ZLEN*NZ+80+SAFE_LEN,W=HALF*2+170,cz=(30+SAFE_LEN)-L/2;
-  var geo=new THREE.PlaneGeometry(W,L,60,560);geo.rotateX(-Math.PI/2);geo.translate(0,0,cz);
+  var geo=new THREE.PlaneGeometry(W,L,60,700);geo.rotateX(-Math.PI/2);geo.translate(0,0,cz);
   var pos=geo.attributes.position,n=pos.count,col=new Float32Array(n*3);
   var gc=ZONES.map(function(z){return [new THREE.Color(z.ground),new THREE.Color(z.ground2)];});
   var water=new THREE.Color(0x46c8d8),a=new THREE.Color(),b=new THREE.Color(),safeA=new THREE.Color(0x6fcf8c),safeB=new THREE.Color(0x5fc27c),pathC=new THREE.Color(0xe3d3a8);
@@ -547,7 +564,55 @@ function keep(zi){
   inst(G.tuft,matP,bh);
   rocks(zi,22,[0x4a4458,0x5a5468,0x3a3448],.9,2.2);
 }
-var BUILD=[forest,savanna,shore,frost,candy,lava,skyk,bay,shrine,grove,keep];
+function peaks(zi){
+  var tp=spots(zi,34,.7,1.6),tr=[],cr=[];
+  tp.forEach(function(p){var s=rr(.9,1.6);tr.push({x:p.x,z:p.z,sx:s,color:0x2a2a2a});cr.push({x:p.x,y:1.2*s,z:p.z,sx:s*1.1,sy:s*1.2,color:pick([0x24362f,0x2c4238,0x1e2e2a])});});
+  inst(G.trunk,matP,tr);inst(G.pine,matP,cr);
+  var rp=spots(zi,10,2,3),rb=obstacles.length-rp.length,tw=[],tc=[];
+  rp.forEach(function(p,i){var w=rr(2.4,3.6),h=rr(5,11);obstacles[rb+i].r=w*.75;tw.push({x:p.x,z:p.z,sx:w,sy:h,sz:w,color:pick([0x6a7078,0x5a6068])});tc.push({x:p.x+w*.25,y:h,z:p.z,sx:w*.6,sy:rr(1,2.5),sz:w*.7,color:0x5a6068});});
+  inst(G.cbox,matP,tw);inst(G.cbox,matP,tc);
+  var fp=spots(zi,8,.8,3),ff=[];
+  fp.forEach(function(p){ff.push({x:p.x,y:.5,z:p.z,sx:1.2,sy:1.6,color:0xff8a2a},{x:p.x,y:.4,z:p.z,sx:.8,sy:1.1,color:0xffd23f});});
+  inst(G.flower,matB,ff);
+  rocks(zi,26,[0x5a6068,0x6a7078,0x4a5058],.9,2.4);
+  inst(G.thin,matP,deco(zi,60).map(function(p){return {x:p.x,z:p.z,sx:.35,sy:rr(.2,.5),color:0xe8e4d8};}));
+  inst(G.tuft,matL,deco(zi,150).map(function(p){return {x:p.x,z:p.z,sx:rr(.8,1.3),sy:rr(.6,1.3),color:pick([0x4a5a4a,0x5a6a52])};}));
+}
+function space(zi){
+  var cp=spots(zi,12,3,3),cb=obstacles.length-cp.length;
+  inst(G.flat,matP,cp.map(function(p,i){var s=rr(1.4,2.4);obstacles[cb+i].r=s*2.2;return {x:p.x,z:p.z,sx:s,sy:.5,sz:s,color:0x2a2940};}));
+  var kp=spots(zi,18,1,2),kb=obstacles.length-kp.length;
+  inst(G.crystal,matB,kp.map(function(p,i){var s=rr(1.2,2.4);obstacles[kb+i].r=s*.8;return {x:p.x,z:p.z,sx:s,sy:s*rr(1,1.8),sz:s,color:pick([0x7af0ff,0xff5ad9,0xb08aff,0x7aff9a])};}));
+  var ap=spots(zi,14,.5,2),at=[],ag=[];
+  ap.forEach(function(p){var h=rr(4,7);at.push({x:p.x,z:p.z,sx:.8,sy:h/3.6*1.0,color:0xb8c8d8});ag.push({x:p.x,y:h+.5,z:p.z,sx:1.2,color:pick([0xff3a3a,0x7af0ff,0xffff66])});});
+  inst(G.thin,matP,at);inst(G.flower,matB,ag);
+  var ro=deco(zi,34);
+  inst(G.rock,matP,ro.map(function(p){return {x:p.x,y:rr(7,18),z:p.z,sx:rr(1.6,3.6),color:pick([0x6a6a7a,0x7a7a8a])};}));
+  [[-52,46,0xff8a5a,16],[58,60,0x7a8aff,12],[-46,70,0xffd23f,9]].forEach(function(q,k){
+    var m=new THREE.Mesh(new THREE.SphereGeometry(q[3],20,14),new THREE.MeshBasicMaterial({color:q[2],fog:false}));m.position.set(q[0],q[1],-zi*ZLEN-40-k*40);scene.add(m);
+    if(k===0){var rg=new THREE.Mesh(new THREE.TorusGeometry(q[3]*1.6,.7,4,40),new THREE.MeshBasicMaterial({color:0xffe0b0,fog:false}));rg.rotation.x=1.3;rg.position.copy(m.position);scene.add(rg);}
+  });
+  rocks(zi,16,[0x5a5a70,0x6a6a80],.8,1.8);
+}
+function orcs(zi){
+  var pp=spots(zi,30,.5,1.6),sp=[];
+  pp.forEach(function(p){sp.push({x:p.x,z:p.z,sx:.9,sy:rr(.8,1.6),sz:.9,color:0x4a3a2a});});
+  inst(G.mtn,matP,sp.map(function(q){return {x:q.x,z:q.z,sx:.9,sy:q.sy*1.4,sz:.9,color:0x5a4a34};}));
+  var tp=spots(zi,12,2.4,3),tb=obstacles.length-tp.length;
+  inst(G.umb,matP,tp.map(function(p,i){var s=rr(1.4,2);obstacles[tb+i].r=s*2;return {x:p.x,z:p.z,sx:s*1.5,sy:s*1.3,sz:s*1.5,color:pick([0x6a4a2a,0x7a3a2a,0x4a4a34])};}));
+  var bp=spots(zi,10,.5,3),bt=[],bf=[];
+  bp.forEach(function(p){bt.push({x:p.x,z:p.z,sx:.45,sy:2.6,color:0x3a2a1a});bf.push({x:p.x+1,y:7.2,z:p.z,sx:1.7,sy:2.2,sz:.12,color:pick([0xb02020,0x3a3a3a])});});
+  inst(G.thin,matP,bt);inst(G.cbox,matP,bf);
+  var fp=spots(zi,7,1.4,4),fb=obstacles.length-fp.length;
+  inst(G.flower,matB,fp.map(function(p,i){obstacles[fb+i].r=1.5;return {x:p.x,y:.2,z:p.z,sx:2.6,sy:2.2,color:pick([0xff7a1a,0xffc23f])};}));
+  inst(G.rock,matP,fp.map(function(p){return {x:p.x+1.4,y:.1,z:p.z,sx:.7,color:0x3a3a3a};}));
+  var dt=spots(zi,14,.5,2.4),dk=[];
+  dt.forEach(function(p){dk.push({x:p.x,z:p.z,sx:.7,sy:rr(1.2,2),color:0x2a2218});});
+  inst(G.thin,matP,dk);
+  inst(G.rock,matP,deco(zi,60).map(function(p){return {x:p.x,z:p.z,sx:rr(.3,.6),sy:rr(.3,.5),color:0xe8e4d8};}));
+  rocks(zi,18,[0x5a5a3a,0x6a6a48,0x4a4a30],.9,2);
+}
+var BUILD=[forest,savanna,shore,frost,candy,lava,skyk,bay,shrine,grove,keep,peaks,space,orcs];
 
 /* arches with signs */
 function signTex(zi){
@@ -635,14 +700,18 @@ function signSprite(text,bg,w,h,font){
 })();
 
 /* realms: three separate parts of the valley. Portals in the Safe Zone lead into the two upper realms. */
-var R1Z=-ZLEN*7,R2Z=-ZLEN*9;
-function realmAt(z){return z<R2Z?2:z<R1Z?1:0;}
-function realmBounds(z){var r=realmAt(z);return r===0?[R1Z+3,SBACK]:r===1?[R2Z+3,R1Z-3]:[-ZLEN*NZ+6,R2Z-3];}
+var RZ=[0,-ZLEN*7,-ZLEN*9,-ZLEN*11,-ZLEN*12,-ZLEN*13];
+function realmAt(z){for(var r=RZ.length-1;r>0;r--)if(z<RZ[r])return r;return 0;}
+function realmBounds(z){var r=realmAt(z);return [r===RZ.length-1?-ZLEN*NZ+6:RZ[r+1]+3,r===0?SBACK:RZ[r]-3];}
 var PORTALS=[
-  {x:-9,z:96,need:2.5,tz:R1Z-14,tx:-7,name:'Kaiju Realm',col:0x30e0ff,col2:0xff4ad9},
-  {x:9,z:96,need:4.0,tz:R2Z-14,tx:-7,name:'Mythic Realm',col:0xc86bff,col2:0xffd23f}
+  {x:-20,z:96,need:2.5,name:'Kaiju Realm',col:0x30e0ff,col2:0xff4ad9},
+  {x:-10,z:96,need:4.0,name:'Mythic Realm',col:0xc86bff,col2:0xffd23f},
+  {x:0,z:96,need:6.0,name:'Shadow Peaks',col:0x7affc0,col2:0xffffff},
+  {x:10,z:96,need:12,name:'Star Fields',col:0x4a6aff,col2:0xff5ad9},
+  {x:20,z:96,need:18,name:'Orc Wastes',col:0x9aff3a,col2:0xff3a3a}
 ];
-var HOMES=[{x:7,z:R1Z-14,r:1},{x:7,z:R2Z-14,r:2}];
+PORTALS.forEach(function(q,k){q.tx=-7;q.tz=RZ[k+1]-14;});
+var HOMES=PORTALS.map(function(q,k){return {x:7,z:RZ[k+1]-14,r:k+1};});
 var portalSpin=[];
 function makePortal(x,z,col,col2,label,sub){
   var g=new THREE.Group();g.position.set(x,0,z);
@@ -650,14 +719,14 @@ function makePortal(x,z,col,col2,label,sub){
   var ring2=new THREE.Mesh(new THREE.TorusGeometry(2.6,.22,8,28),new THREE.MeshBasicMaterial({color:col2}));ring2.position.y=4;g.add(ring2);
   var disc=new THREE.Mesh(new THREE.CircleGeometry(2.5,28),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.45,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));disc.position.y=4;g.add(disc);
   var base=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.6,.5,20),new THREE.MeshPhongMaterial({color:0x2a2a48,flatShading:true}));base.position.y=.25;g.add(base);
-  var lab=signSprite(label,'#2a1a5a',8,1.7,58);lab.position.set(0,8.6,0);g.add(lab);
+  var lab=signSprite(label,'#2a1a5a',9,1.7,52);lab.position.set(0,8.6,0);g.add(lab);
   if(sub){var sb=signSprite(sub,'#5a3fd6',8,1.4,44);sb.position.set(0,7.0,0);g.add(sb);}
   scene.add(g);portalSpin.push({r:ring,r2:ring2,d:disc});obstacles.push({x:x-3.6,z:z,r:.5},{x:x+3.6,z:z,r:.5});return g;
 }
 PORTALS.forEach(function(q){makePortal(q.x,q.z,q.col,q.col2,q.name.toUpperCase(),'Speed x'+q.need);});
 HOMES.forEach(function(h){makePortal(h.x,h.z,0x2dbb7a,0xffffff,'HOME','Back to the Safe Zone');});
 /* sealed walls between realms */
-[R1Z,R2Z].forEach(function(z){
+RZ.slice(1).forEach(function(z){
   var w=new THREE.Mesh(new THREE.PlaneGeometry(HALF*2+4,16),new THREE.MeshBasicMaterial({color:0xb08aff,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
   w.position.set(0,8,z);scene.add(w);
   var sg=signSprite('SEALED. Use the portal!','#5a3fd6',10,1.9,48);sg.position.set(0,6,z-.6);scene.add(sg);
@@ -731,7 +800,10 @@ var ART=[
  [0x2fd6b0,0x1a3a5a,'scale'],[0x7a5ad0,0xff7ad9,'tummy'],[0x6a8aa8,0xffffff,'tummy'],[0xd2453a,0xffd23f,'patch'],[0x4a5ad8,0xffe14a,'stripes'],[0xc83030,0x1a1a24,'spots'],
  [0xff9a3d,0xffffff,'tummy'],[0xb08a5a,0xf4e6c8,'tummy'],[0x4fbf6a,0xf4e6a0,'scale'],[0xd23a3a,0x1a1a24,'patch'],[0x2fb0a0,0xffd23f,'scale'],[0xff6a8a,0xffd23f,'stripes'],
  [0xe0a0ff,0xffffff,'spots'],[0x6a7080,0xd0d8e8,'stripes'],[0xc89a4a,0xffffff,'patch'],[0x3a8a4a,0xb0ff7a,'scale'],[0xffffff,0xff7ad9,'stripes'],[0x6a4a2a,0x7aff9a,'spots'],
- [0x6a6a7a,0xb0b0c0,'patch'],[0xff6a1a,0xffd23f,'stripes'],[0x3a6a4a,0xb0ff7a,'scale'],[0x8a8a8a,0x4a4a4a,'spots'],[0xffc21a,0xff6a1a,'scale'],[0x5a2a6a,0xffd23f,'scale']
+ [0x6a6a7a,0xb0b0c0,'patch'],[0xff6a1a,0xffd23f,'stripes'],[0x3a6a4a,0xb0ff7a,'scale'],[0x8a8a8a,0x4a4a4a,'spots'],[0xffc21a,0xff6a1a,'scale'],[0x5a2a6a,0xffd23f,'scale'],
+ [0x8a9a8a,0x5a6a5a,'patch'],[0x6a6a7a,0xd0d0d8,'stripes'],[0x2a2a30,0xff3a3a,'spots'],[0xd8e8f0,0x8ac8ff,'tummy'],[0x9a7a4a,0xf4e6c8,'tummy'],[0x8ac8e8,0xffffff,'scale'],
+ [0x7aff9a,0x1a2a1a,'spots'],[0xb06aff,0xff7ad9,'tummy'],[0xff5ad0,0x40f0ff,'patch'],[0x9aff3a,0x2a4a1a,'stripes'],[0xc0c8d8,0xff4a4a,'patch'],[0x6a3aa8,0x7af0ff,'spots'],
+ [0x6aa04a,0x3a5a2a,'patch'],[0x4a8a3a,0x1a1a1a,'stripes'],[0x8a5a3a,0xf4e6c8,'tummy'],[0x7a9a3a,0xff3a3a,'patch'],[0x8a8a98,0x4a4a58,'scale'],[0x5a7a2a,0xffd23f,'scale']
 ];
 function hx(n){return '#'+('000000'+n.toString(16)).slice(-6);}
 /* every egg is painted to look like the animal inside, with cartoon eyes */
@@ -755,7 +827,7 @@ function eggTexture(art,santa){
   return new THREE.CanvasTexture(c);
 }
 var eggMatCache={};
-function eggMatFor(zi,idx,santa){var k=santa?'s':zi*6+idx;return eggMatCache[k]||(eggMatCache[k]=new THREE.MeshPhongMaterial({map:eggTexture(santa?null:ART[zi*6+idx],santa),shininess:70}));}
+function eggMatFor(zi,idx,santa,tier){tier=tier|0;var k=(santa?'s':zi*6+idx)+'t'+tier;return eggMatCache[k]||(eggMatCache[k]=new THREE.MeshPhongMaterial({map:eggTexture(santa?null:ART[zi*6+idx],santa),shininess:70+tier*60,emissive:tier===1?0x6a5200:tier===2?0x6a1a6a:0x000000}));}
 function makeHat(){
   var h=new THREE.Group();
   h.add(new THREE.Mesh(new THREE.ConeGeometry(.42,.75,12).translate(0,.37,0),new THREE.MeshPhongMaterial({color:0xd63a2e,flatShading:true})));
@@ -768,15 +840,16 @@ var beamGeo=new THREE.CylinderGeometry(.28,.28,18,10,1,true).translate(0,9,0);
 var ringGeo=new THREE.RingGeometry(.85,1.2,28).rotateX(-Math.PI/2);
 var glowMats=ZONES.map(function(z){return new THREE.MeshBasicMaterial({color:z.glow,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});});
 var ringMats=ZONES.map(function(z){return new THREE.MeshBasicMaterial({color:z.glow,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false});});
+var tierRing=[0,0xe8f0ff,0xff5ad9].map(function(c){return c?new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}):null;});
 var nestMat=new THREE.MeshBasicMaterial({color:0xe3c06a});
 var eggs=[],guards=[],clutches=[];
-function makeEgg(cl,idx,santa,x,z){
-  var zi=cl.zone,g=new THREE.Group();g.position.set(x,0,z);
-  var m=new THREE.Mesh(eggGeo,eggMatFor(zi,idx,santa));m.position.y=1.35;g.add(m);
+function makeEgg(cl,idx,santa,x,z,tier){
+  tier=santa?0:(tier|0);var zi=cl.zone,g=new THREE.Group();g.position.set(x,0,z);
+  var m=new THREE.Mesh(eggGeo,eggMatFor(zi,idx,santa,tier));m.position.y=1.35;m.scale.setScalar(1+.14*tier);g.add(m);
   if(santa)m.add(makeHat());
-  var r=new THREE.Mesh(ringGeo,ringMats[zi]);r.position.y=.06;g.add(r);
+  var r=new THREE.Mesh(ringGeo,tier?tierRing[tier]:ringMats[zi]);r.position.y=.06;if(tier)r.scale.setScalar(1.35);g.add(r);
   scene.add(g);
-  var e={g:g,m:m,zone:zi,idx:idx,santa:santa,clutch:cl,x:x,z:z,ox:x,oz:z,cool:0,carried:false,ph:Math.random()*6};
+  var e={g:g,m:m,tier:tier,zone:zi,idx:idx,santa:santa,clutch:cl,x:x,z:z,ox:x,oz:z,cool:0,carried:false,ph:Math.random()*6};
   e.guard=cl.guard;
   eggs.push(e);cl.eggs.push(e);return e;
 }
@@ -910,10 +983,42 @@ var CREATURES=[
   part(U.sph,EYE,false,mir(.28,1.85,-1.77,.04,.12,.04)),
   part(U.sph,0,true,mir(1.0,1.8,.3,.9,.12,.6,0,0,.5)),
   part(U.cone,0,true,lm(0,.8,2.2,.5,2.0,.5,Math.PI/2.2)),
-  part(U.cone,0xffd23f,false,[lm(0,2.0,.5,.2,.45,.2),lm(0,2.05,0,.22,.5,.22),lm(0,1.9,-.5,.2,.45,.2)])]
+  part(U.cone,0xffd23f,false,[lm(0,2.0,.5,.2,.45,.2),lm(0,2.05,0,.22,.5,.22),lm(0,1.9,-.5,.2,.45,.2)])],
+ /* troll */
+ [part(U.sph,0,true,lm(0,1.1,0,1.15,1.0,1.3)),
+  part(U.sph,0,true,lm(0,1.95,-1.0,.62,.55,.6)),
+  part(U.sph,0,true,mir(1.15,1.2,-.4,.42,.55,.42)),
+  part(U.sph,0x6a8a4a,false,[lm(-.5,1.9,.2,.35,.12,.3),lm(.4,1.7,.6,.3,.1,.3),lm(0,2.05,-.2,.3,.1,.3)]),
+  part(U.sph,0xffffff,false,mir(.25,2.1,-1.5,.14,.15,.1)),
+  part(U.sph,EYE,false,mir(.25,2.1,-1.58,.07,.09,.05)),
+  part(U.box,BROW,false,mir(.25,2.32,-1.45,.26,.09,.06,0,0,-.35)),
+  part(U.cone,0xf4eede,false,mir(.32,1.7,-1.45,.08,.3,.08,0,0,.15)),
+  part(U.cyl,0x6a4a2a,false,lm(1.7,1.0,-.9,.28,1.9,.28,Math.PI/2.3,0,.3)),
+  part(U.sph,0x8a8a8a,false,lm(1.8,1.0,-1.9,.5,.5,.5))],
+ /* alien */
+ [part(U.sph,0,true,lm(0,.8,.1,.6,.7,.7)),
+  part(U.sph,0,true,lm(0,1.75,-.45,.85,.75,.8)),
+  part(U.sph,0x0c0c1c,false,mir(.36,1.78,-1.2,.28,.4,.12,0,0,-.5)),
+  part(U.sph,0xffffff,false,mir(.4,1.9,-1.28,.07,.09,.04)),
+  part(U.cyl,0xb8c8d8,false,mir(.3,2.7,-.4,.05,.7,.05,0,0,.2)),
+  part(U.sph,0xffff66,false,mir(.4,3.1,-.4,.16,.16,.16)),
+  part(U.box,0x1a1a2a,false,lm(0,1.38,-1.25,.2,.04,.04)),
+  part(U.sph,0,true,mir(.75,.95,-.15,.18,.5,.18,0,0,-.4))],
+ /* orc */
+ [part(U.sph,0,true,lm(0,1.0,0,1.0,.95,1.2)),
+  part(U.sph,0,true,lm(0,1.8,-.9,.6,.55,.6)),
+  part(U.sph,0x6a6a74,false,lm(0,2.1,-.9,.66,.34,.66)),
+  part(U.cone,0xf4eede,false,mir(.62,2.35,-.9,.12,.6,.12,0,0,.9)),
+  part(U.sph,0xffffff,false,mir(.24,1.9,-1.4,.13,.14,.09)),
+  part(U.sph,0xff3a3a,false,mir(.24,1.9,-1.47,.07,.09,.05)),
+  part(U.box,BROW,false,mir(.24,2.1,-1.4,.24,.07,.05,0,0,-.45)),
+  part(U.cone,0xf4eede,false,mir(.3,1.5,-1.45,.07,.3,.07,0,0,.1)),
+  part(U.sph,0,true,mir(1.05,1.1,-.35,.38,.5,.38)),
+  part(U.cyl,0x4a3a2a,false,lm(1.6,1.0,-1.0,.14,1.9,.14,Math.PI/2.4)),
+  part(U.box,0x8a8a98,false,lm(1.6,1.0,-1.9,.12,.7,.5,Math.PI/2.4))]
 ];
-var CBASE=[0xf4efe6,0xe9ad45,0xff6a3d,0x2f3e73,0xff4d6d,0xff7a1a,0xcfe8ff,0x3fd6b0,0xff9a3d,0xfff0ff,0xd23a3a],GUM=[0xff4d6d,0x4dd2ff,0x7bd84d,0xffa63d,0xb184ff];
-var HOPAMP=[.45,.18,.1,.12,.2,.3,.15,.12,.3,.22,.15],HOPRATE=[10,8,12,9,9,11,9,8,12,10,8],ROLL=[.06,.08,.1,.2,.1,.12,.1,.08,.1,.1,.06];
+var CBASE=[0xf4efe6,0xe9ad45,0xff6a3d,0x2f3e73,0xff4d6d,0xff7a1a,0xcfe8ff,0x3fd6b0,0xff9a3d,0xfff0ff,0xd23a3a,0x8a9a8a,0x7aff9a,0x6aa04a],GUM=[0xff4d6d,0x4dd2ff,0x7bd84d,0xffa63d,0xb184ff];
+var HOPAMP=[.45,.18,.1,.12,.2,.3,.15,.12,.3,.22,.15,.08,.35,.1],HOPRATE=[10,8,12,9,9,11,9,8,12,10,8,8,12,9],ROLL=[.06,.08,.1,.2,.1,.12,.1,.08,.1,.1,.06,.06,.12,.08];
 var CMAX=40,gdummy=new THREE.Object3D(),gmat=new THREE.Matrix4(),gcol=new THREE.Color(),gred=new THREE.Color(0xff2d2d);
 gdummy.rotation.order='YXZ';
 CREATURES.forEach(function(parts){parts.forEach(function(p){
@@ -945,7 +1050,7 @@ function createClutch(zi,x,z){
 }
 function fillClutch(cl){
   if(cl.guard){cl.guard.state='sleep';cl.guard.x=cl.guard.hx;cl.guard.z=cl.guard.hz;}
-  for(var i=0;i<3;i++){var a=i/3*Math.PI*2+.5;makeEgg(cl,Math.floor(Math.random()*6),false,cl.x+Math.cos(a)*2.8,cl.z+Math.sin(a)*2.8);}
+  for(var i=0;i<3;i++){var a=i/3*Math.PI*2+.5;var ut=S.tiers[cl.zone]|0,tt=ut&&Math.random()<.5?ut:Math.floor(Math.random()*(ut+1));makeEgg(cl,Math.floor(Math.random()*6),false,cl.x+Math.cos(a)*2.8,cl.z+Math.sin(a)*2.8,tt);}
 }
 function moveGuard(g,tx,tz,sp,dt){
   var dx=tx-g.x,dz=tz-g.z,d=Math.hypot(dx,dz);
@@ -977,7 +1082,7 @@ function dropEgg(msg){
 function updateGuards(dt){
   playerSafe=inSafe(P.x,P.z,0)>=0;anyChase=false;
   for(var i=0;i<guards.length;i++){
-    var g=guards[i],dxp=P.x-g.x,dzp=P.z-g.z,dp=Math.hypot(dxp,dzp),sp=guardSpeed(g.zone)+.8;
+    var g=guards[i],dxp=P.x-g.x,dzp=P.z-g.z,dp=Math.hypot(dxp,dzp),sp=(guardSpeed(g.zone)+.8)*(1+.25*(carried?carried.tier|0:0));
     g.t+=dt;g.moving=0;
     if(g.state==='sleep'&&wantsChase(g,dp)){g.state='chase';toast('The guardian woke up! Run to the pen!');}
     if(g.state==='chase'){
@@ -1088,12 +1193,12 @@ var penSlots=[],petViz=[],petSig='';
 })();
 function emojiTex(ch){var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');g.font='96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,64,70);return new THREE.CanvasTexture(c);}
 function refreshPen(){
-  for(var i=0;i<5;i++){var it=S.pen[i],sl=penSlots[i];sl.egg.visible=!!it;sl.lab.visible=!!it;if(it)sl.egg.material=eggMatFor(it.z,it.i,false);}
-  var list=S.pets.slice(-12),sig=list.map(function(q){return q.z*6+q.i;}).join();
+  for(var i=0;i<5;i++){var it=S.pen[i],sl=penSlots[i];sl.egg.visible=!!it;sl.lab.visible=!!it;if(it)sl.egg.material=eggMatFor(it.z,it.i,false,it.t);}
+  var list=S.pets.slice(-12),sig=list.map(function(q){return q.z*6+q.i+'t'+(q.t|0);}).join();
   if(sig!==petSig){
     petSig=sig;petViz.forEach(function(pv){scene.remove(pv.sp);});petViz=[];
     list.forEach(function(q,k){
-      var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(ZONES[q.z].animals[q.i][0]),fog:false,depthWrite:false}));sp.scale.set(1.5,1.5,1);scene.add(sp);
+      var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(ZONES[q.z].animals[q.i][0]),fog:false,depthWrite:false}));sp.scale.set(1.5+.35*(q.t|0),1.5+.35*(q.t|0),1);scene.add(sp);
       petViz.push({sp:sp,a:Math.random()*6.28,r:3.6+Math.random()*1.2,v:(Math.random()<.5?-1:1)*(.15+Math.random()*.2),ph:Math.random()*6});
     });
   }
@@ -1105,14 +1210,16 @@ function animatePets(dt){
   petViz.forEach(function(pv){pv.a+=dt*pv.v;pv.sp.position.set(PEN.x+Math.cos(pv.a)*pv.r,1+Math.abs(Math.sin(T*3+pv.ph))*.35,PEN.z+Math.sin(pv.a)*pv.r);});
   penSlots.forEach(function(sl){if(sl.egg.visible)sl.egg.rotation.y+=dt*.8;});
 }
-function petIncome(){var n=0;S.pets.forEach(function(q){n+=PAY[q.z]*MUL[q.i];});return n;}
+function petIncome(){var n=0;S.pets.forEach(function(q){n+=PAY[q.z]*MUL[q.i]*TM[q.t|0];});return n;}
 function hatchOne(i){
-  var it=S.pen.splice(i,1)[0],zi=it.z,idx=it.i,isNew=!S.found[zi][idx];
-  if(isNew)S.found[zi][idx]=1;
-  var coins=0;S.pets.push({z:zi,i:idx});
+  var it=S.pen.splice(i,1)[0],zi=it.z,idx=it.i,tr=it.t|0,isNew,unlocked=0;
+  if(tr===0){isNew=!S.found[zi][idx];S.found[zi][idx]=1;}else{isNew=!S.fT[zi][tr-1][idx];S.fT[zi][tr-1][idx]=1;}
+  var arr=tr===0?S.found[zi]:S.fT[zi][tr-1];
+  if(tr<2&&arr.every(function(v){return v>0;})&&(S.tiers[zi]|0)<tr+1){S.tiers[zi]=tr+1;unlocked=tr+1;}
+  var coins=0;S.pets.push({z:zi,i:idx,t:tr});
   save();updateHud();refreshPen();sfx.good();
-  if(overlay.hidden&&playerSafe)hatchPanel(zi,idx,isNew,coins);
-  else toast('Your '+ZONES[zi].animals[idx][1]+' hatched in the pen! It will start paying coins.');
+  if(overlay.hidden&&playerSafe)hatchPanel(zi,idx,isNew,coins,tr,unlocked);
+  else toast('Your '+TIERN[tr]+ZONES[zi].animals[idx][1]+' hatched in the pen! It will start paying coins.'+(unlocked?' New tier unlocked in '+ZONES[zi].name+'!':''));
 }
 var petT=0;
 function penTick(){
@@ -1288,7 +1395,7 @@ function quizPanel(kicker,hex,ok,closeAct){
 }
 function touchEgg(e){
   carried=e;e.carried=true;e.g.visible=false;hideHint();sfx.pop();
-  carryMesh.material=eggMatFor(e.zone,e.idx,e.santa);carryMesh.visible=true;carryHat.visible=!!e.santa;
+  carryMesh.material=eggMatFor(e.zone,e.idx,e.santa,e.tier);carryMesh.visible=true;carryHat.visible=!!e.santa;
   toast(e.santa?'Santa egg! Take it to the reindeer next to the pen.':'Egg grabbed! Run it to the pen in the Safe Zone.');
 }
 function penArrive(){
@@ -1296,7 +1403,7 @@ function penArrive(){
   if(e.santa){toast('Santa eggs go to the reindeer next to the pen!');return;}
   if(S.pen.length>=5){toast('The pen is full! Wait for an egg to hatch.');return;}
   var dur=e.zone<=2?120:240;
-  S.pen.push({z:e.zone,i:e.idx,t0:Date.now(),d:dur});
+  S.pen.push({z:e.zone,i:e.idx,t:e.tier|0,t0:Date.now(),d:dur});
   removeEgg(e);carryMesh.visible=false;carryHat.visible=false;allReturn();save();refreshPen();sfx.good();
   toast('Egg safe in the pen! It hatches in '+fmtTime(dur)+'.');
 }
@@ -1306,19 +1413,20 @@ function panelReindeer(){
     [['turbo','Turbo run','50% faster for 1 minute'],['shield','Shield','Blocks the next knock-over, lasts 3 minutes'],['dbl','Double coins','Pen animals pay double for 2 minutes']].map(function(o){
       return '<div class="trow"><div><b>'+o[1]+'</b><span>'+o[2]+'</span></div><button class="go sm" data-act="pu" data-k="'+o[0]+'">Take</button></div>';}).join(''));
 }
-function hatchPanel(zi,idx,isNew,coins){
-  var an=ZONES[zi].animals[idx],cf='',cols=['#ffc83d','#ff5d73','#2dbb7a','#7b5cff','#5ad1ff'];
+var TIERN=['','Shiny ','Mythic '];
+function hatchPanel(zi,idx,isNew,coins,tr,unlocked){
+  tr=tr|0;var an=ZONES[zi].animals[idx],cf='',cols=['#ffc83d','#ff5d73','#2dbb7a','#7b5cff','#5ad1ff'];
   for(var i=0;i<28;i++){cf+='<i style="left:'+Math.round(Math.random()*100)+'%;background:'+cols[i%5]+';animation-delay:'+(Math.random()*.5).toFixed(2)+'s"></i>';}
-  openPanel('<div class="confetti">'+cf+'</div><p class="kicker">'+(isNew?'It hatched!':'It hatched again!')+'</p>'+
+  openPanel('<div class="confetti">'+cf+'</div><p class="kicker">'+(tr?TIERN[tr].trim().toUpperCase()+' ':'')+(isNew?'It hatched!':'It hatched again!')+'</p>'+
     '<div class="animal">'+an[0]+'</div>'+
-    '<p class="big">'+(isNew?'New friend: '+an[1]+'!':'A '+an[1]+' again')+'</p>'+
-    '<p class="sub">Rare animals pay a LOT more coins every 10 seconds</p>'+(isNew?'<p class="done" style="text-align:center">Level '+level()+'! You and the guardians run faster now.</p>':'')+
+    '<p class="big">'+(isNew?'New friend: '+TIERN[tr]+an[1]+'!':'A '+TIERN[tr]+an[1]+' again')+'</p>'+(unlocked?'<p class="done" style="text-align:center">New tier unlocked in '+ZONES[zi].name+': '+TIERN[unlocked].trim()+' eggs! Harder guardians, much bigger coins.</p>':'')+
+    '<p class="sub">Rare animals pay a LOT more coins every 10 seconds</p>'+(isNew&&!tr?'<p class="done" style="text-align:center">Level '+level()+'! You and the guardians run faster now.</p>':'')+
     (totalFound()===TOTAL?'<p class="done" style="text-align:center">Album complete! You found every animal.</p>':'')+
     '<div class="actions center"><button class="go" data-act="close2">Keep going</button></div>');
 }
 function panelStart(){
   var first=!S.started;
-  openPanel((first?'<h1>Hatchlands</h1><p>Run through five lands, find the glowing eggs and hatch every animal.</p>':'<h1 style="font-size:44px">Menu</h1>')+
+  openPanel((first?'<h1>Hatchlands</h1><p class="ver" style="text-align:left;margin:-6px 0 6px">Version '+VERSION+'</p><p>Run through the lands, find the glowing eggs and hatch every animal.</p>':'<h1 style="font-size:44px">Menu</h1><p class="ver" style="text-align:left;margin:-6px 0 6px">Version '+VERSION+'</p>')+
     '<h2>Times tables to practise</h2><div class="chips">'+
     [2,3,4,5,6,7,8,9,10,11,12].map(function(n){return '<button class="chip" data-act="tbl" data-n="'+n+'" aria-pressed="'+(S.tables.indexOf(n)>=0)+'">'+n+'×</button>';}).join('')+'</div>'+
     '<div class="row"><span>Maths questions</span><button class="chip" data-act="maths" aria-pressed="'+S.maths+'">'+(S.maths?'On':'Off')+'</button></div>'+
@@ -1336,6 +1444,7 @@ function panelAlbum(zi){
     '<div class="grid" style="--tint:'+z.tint+'">'+z.animals.map(function(a,i){
       return S.found[zi][i]?'<div class="acard" style="--tint:'+z.tint+'"><div class="e">'+a[0]+'</div><div class="n">'+a[1]+'</div></div>'
         :'<div class="acard lock"><div class="e">?</div><div class="n">Not found</div></div>';}).join('')+'</div>'+
+    '<p class="sub" style="text-align:center;margin:8px 0">'+['Shiny','Mythic'].map(function(nm,t){return (S.tiers[zi]|0)>t?nm+' eggs: '+S.fT[zi][t].reduce(function(a,b){return a+b;},0)+'/6':nm+' eggs: find all '+(t?'Shiny':'6')+' animals first';}).join(' &middot; ')+'</p>'+
     (totalFound()===TOTAL?'<p class="done">Album complete! You found every animal.</p>':'')+
     '<div class="stat"><div><b>'+S.right+'</b><span>Questions solved</span></div><div><b>'+fmtN(S.coins)+'</b><span>Coins</span></div></div>');
 }
@@ -1470,6 +1579,78 @@ function updateBoostHud(){
   boostTxt.textContent='x'+speedMult().toFixed(1);
   boostEl.classList.toggle('on',boost>.02);
 }
+
+/* ---------- the coin vault: tap the coin counter ---------- */
+var VERSION='2026.12.27-a';
+var vaultOn=false,vScene=new THREE.Scene(),vCam=new THREE.PerspectiveCamera(60,1,.1,200),vAng=.6,vPitch=.42,vDist=24,vBuilt=false,vPile=null,vPets=[];
+function vaultBuild(){
+  vScene.background=new THREE.Color(0x24110a);vScene.fog=new THREE.Fog(0x24110a,50,130);
+  vScene.add(new THREE.HemisphereLight(0xffe2b0,0x3a2010,.85));
+  var pl=new THREE.PointLight(0xffc860,1.3,90);pl.position.set(0,20,0);vScene.add(pl);
+  var pl2=new THREE.PointLight(0xff9a40,.7,60);pl2.position.set(-14,6,12);vScene.add(pl2);
+  var c=document.createElement('canvas');c.width=256;c.height=256;var g=c.getContext('2d');g.fillStyle='#7a4228';g.fillRect(0,0,256,256);
+  for(var y=0;y<8;y++)for(var x=-1;x<4;x++){g.fillStyle=['#8a4a2c','#6a3a22','#7a4228','#935230'][(x+y*3+8)%4];g.fillRect(x*64+(y%2)*32+2,y*32+2,60,28);}
+  var bt=new THREE.CanvasTexture(c);bt.wrapS=bt.wrapT=THREE.RepeatWrapping;bt.repeat.set(5,2);
+  var room=new THREE.Mesh(new THREE.BoxGeometry(110,36,110),new THREE.MeshPhongMaterial({map:bt,side:THREE.BackSide,shininess:5}));room.position.y=18;vScene.add(room);
+  var fl=new THREE.Mesh(new THREE.CircleGeometry(55,48).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x4a3524,shininess:40}));vScene.add(fl);
+  var rug=new THREE.Mesh(new THREE.CircleGeometry(17,40).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x7a1f2a}));rug.position.y=.02;vScene.add(rug);
+  for(var i=0;i<8;i++){var a=i/8*Math.PI*2,pil=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.5,36,10),new THREE.MeshPhongMaterial({color:0xcbb892,flatShading:true}));pil.position.set(Math.cos(a)*48,18,Math.sin(a)*48);vScene.add(pil);
+    var tor=new THREE.Mesh(new THREE.SphereGeometry(.5,8,6),new THREE.MeshBasicMaterial({color:0xffd070}));tor.position.set(Math.cos(a)*46.5,12,Math.sin(a)*46.5);vScene.add(tor);}
+  /* chests and gold bars around the room, bigger and more of them as you get richer (set in vaultFill) */
+  vBuilt=true;
+}
+var vDecor=[];
+function vaultFill(){
+  if(!vBuilt)vaultBuild();
+  if(vPile){vScene.remove(vPile);}vDecor.forEach(function(o){vScene.remove(o);});vDecor=[];vPets.forEach(function(q){vScene.remove(q.sp);});vPets=[];
+  var lg=Math.log10(S.coins+1),t=clamp(lg/24,0,1),R=2.5+11*t,H=1.0+8.5*t,N=S.coins<1?0:Math.min(6000,Math.round(24*Math.pow(lg+1,2)));
+  var gm=new THREE.MeshPhongMaterial({color:0xffc83d,emissive:0x6a4200,shininess:100,flatShading:true});
+  var geo=new THREE.CylinderGeometry(.55,.55,.14,14);
+  vPile=new THREE.InstancedMesh(geo,gm,Math.max(1,N));vPile.count=N;var m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),sc=new THREE.Vector3(),ps=new THREE.Vector3(),col=new THREE.Color();
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  for(var i=0;i<N;i++){var r=R*Math.sqrt(rnd()),a=rnd()*Math.PI*2,h=H*Math.pow(Math.max(0,1-r/R),1.25)+rnd()*.5;
+    ps.set(Math.cos(a)*r,h+.1,Math.sin(a)*r);e.set((rnd()-.5)*1.3,rnd()*6.3,(rnd()-.5)*1.3);q.setFromEuler(e);sc.setScalar(.9+rnd()*.5);m.compose(ps,q,sc);vPile.setMatrixAt(i,m);}
+  vPile.instanceMatrix.needsUpdate=true;vPile.frustumCulled=false;vScene.add(vPile);
+  /* gold bars, gems and chests scale with wealth */
+  var nb=Math.min(40,Math.floor(lg*2.2)),bm=new THREE.MeshPhongMaterial({color:0xffd24a,emissive:0x7a5200,shininess:120,flatShading:true});
+  for(var b=0;b<nb;b++){var bar=new THREE.Mesh(new THREE.BoxGeometry(1.6,.6,.8),bm),a2=rnd()*6.28,r2=R*(1.05+rnd()*.7);bar.position.set(Math.cos(a2)*r2,.3+(b%3===0?.6:0),Math.sin(a2)*r2);bar.rotation.y=rnd()*3;vScene.add(bar);vDecor.push(bar);}
+  var ng=Math.min(60,Math.floor(lg*3)),cols=[0xff4a6a,0x4ad8ff,0x6aff8a,0xc86bff,0xffffff];
+  for(var k=0;k<ng;k++){var gem=new THREE.Mesh(new THREE.OctahedronGeometry(.45+rnd()*.3),new THREE.MeshPhongMaterial({color:cols[k%5],emissive:cols[k%5],emissiveIntensity:.35,shininess:120,flatShading:true})),a3=rnd()*6.28,r3=R*rnd()*.9;
+    var h3=H*Math.pow(Math.max(0,1-r3/R),1.25);gem.position.set(Math.cos(a3)*r3,h3+.7,Math.sin(a3)*r3);gem.rotation.set(rnd()*3,rnd()*3,0);vScene.add(gem);vDecor.push(gem);}
+  var nc=Math.min(8,Math.floor(lg/3));
+  for(var c=0;c<nc;c++){var ch=new THREE.Group(),bodyM=new THREE.MeshPhongMaterial({color:0x7a4a22,flatShading:true});
+    var bx=new THREE.Mesh(new THREE.BoxGeometry(3,1.6,1.9),bodyM);bx.position.y=.8;ch.add(bx);var lid=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,3,12,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2*0),bodyM);lid.position.y=1.6;ch.add(lid);
+    var gl=new THREE.Mesh(new THREE.BoxGeometry(2.7,.5,1.7),gm);gl.position.y=1.7;ch.add(gl);
+    var a4=c/Math.max(1,nc)*6.28+.4;ch.position.set(Math.cos(a4)*(R+7+(c%2)*3),0,Math.sin(a4)*(R+7+(c%2)*3));ch.rotation.y=-a4+Math.PI/2;vScene.add(ch);vDecor.push(ch);}
+  /* your hatched animals hang out on the pile */
+  S.pets.slice(-14).forEach(function(pt,i){var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(ZONES[pt.z].animals[pt.i][0]),fog:false,depthWrite:false}));sp.scale.set(2.2,2.2,1);vScene.add(sp);
+    vPets.push({sp:sp,a:rnd()*6.28,r:R*.35+rnd()*R*.7,ph:rnd()*6,R:R,H:H});});
+  vDist=Math.min(40,Math.max(20,R*2.2+10));
+  $('#vaultAmt').textContent=S.coins<1e15?S.coins.toLocaleString('en-US'):fmtN(S.coins);
+  $('#vaultSub').textContent=S.pets.length?S.pets.length+' animals paying '+fmtN(petIncome())+' coins every 10 seconds':'Hatch animals to fill your vault!';
+}
+function vaultUpdate(dt){
+  if(!vDrag)vAng+=dt*.12;
+  vCam.position.set(Math.cos(vAng)*vDist,vDist*Math.sin(vPitch)+4,Math.sin(vAng)*vDist);vCam.lookAt(0,vPile?Math.min(6,vDist*.12):2,0);
+  vPets.forEach(function(q){q.a+=dt*.25;var r=q.r,h=q.H*Math.pow(Math.max(0,1-r/q.R),1.25);q.sp.position.set(Math.cos(q.a)*r,h+1.6+Math.abs(Math.sin(T*3+q.ph))*.4,Math.sin(q.a)*r);});
+}
+var vDrag=false,vLX=0,vLY=0;
+function vaultOpen(){
+  if(vaultOn||!overlay.hidden)return;
+  audio();vaultFill();vaultOn=true;paused=true;releaseInput();$('#vault').hidden=false;document.body.classList.add('vaulting');resize();sfx.coin&&sfx.coin();
+}
+function vaultClose(){
+  if(!vaultOn)return;vaultOn=false;$('#vault').hidden=true;document.body.classList.remove('vaulting');paused=!overlay.hidden;
+}
+(function(){
+  var v=$('#vault');
+  v.addEventListener('pointerdown',function(ev){if(ev.target.id==='vaultClose')return;vDrag=true;vLX=ev.clientX;vLY=ev.clientY;try{v.setPointerCapture(ev.pointerId);}catch(e){}});
+  v.addEventListener('pointermove',function(ev){if(!vDrag)return;vAng-=(ev.clientX-vLX)*.008;vPitch=clamp(vPitch+(ev.clientY-vLY)*.004,.12,1.1);vLX=ev.clientX;vLY=ev.clientY;});
+  v.addEventListener('pointerup',function(){vDrag=false;});v.addEventListener('pointercancel',function(){vDrag=false;});
+  $('#vaultClose').addEventListener('click',vaultClose);
+  var pill=$('#coins').parentNode;pill.style.pointerEvents='auto';pill.style.cursor='pointer';pill.setAttribute('role','button');pill.addEventListener('click',vaultOpen);
+  window.addEventListener('keydown',function(ev){if(ev.key==='Escape')vaultClose();});
+})();
 function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
@@ -1510,7 +1691,7 @@ function frame(now){
   saveT+=dt;if(dirty&&saveT>2){save();dirty=false;saveT=0;}
   spawnT+=dt;if(spawnT>=1){spawnT-=1;clutchTick();penTick();}
   animatePets(dt);
-  renderer.render(scene,camera);
+  if(vaultOn){vaultUpdate(dt);renderer.render(vScene,vCam);}else renderer.render(scene,camera);
   if(!started){started=true;loading.hidden=true;}
 }
 

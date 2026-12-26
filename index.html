@@ -76,7 +76,8 @@ body.vaulting #hud{visibility:hidden}
 .ver{margin:10px 0 0;text-align:center;font:600 13px var(--font-body);color:var(--ink-soft,#6b7390);opacity:.85}
 #vault{position:fixed;inset:0;z-index:30;touch-action:none}
 .vamt{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom,0px));text-align:center;color:#ffe9a8;text-shadow:0 3px 0 #5a3a00,0 0 18px #ffb300;pointer-events:none;font:700 18px var(--font-display)}
-.vamt b{display:block;font-size:clamp(34px,9vw,64px);line-height:1.05}
+.vamt b{display:block;font-size:clamp(30px,8vw,56px);line-height:1.05}
+.vamt em{display:block;font-style:normal;font-size:clamp(14px,3.4vw,20px);letter-spacing:.5px;word-break:break-all;padding:2px 16px;max-width:760px;margin:2px auto 4px;color:#fff2c4}
 .vamt small{display:block;font-size:16px;opacity:.9}
 .vamt span{display:block;font-size:15px;opacity:.85}
 .pill:has(#coins){cursor:pointer}
@@ -188,7 +189,7 @@ body.vaulting #hud{visibility:hidden}
 </div>
 
 <div id="overlay" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
-<div id="vault" hidden><button class="x" id="vaultClose" aria-label="Close" style="position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))">&#10005;</button><div class="vamt"><small>Your coin vault</small><b id="vaultAmt">0</b><span id="vaultSub"></span></div></div>
+<div id="vault" hidden><button class="x" id="vaultClose" aria-label="Close" style="position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))">&#10005;</button><div class="vamt"><small>Your coin vault</small><b id="vaultAmt">0</b><em id="vaultFull"></em><span id="vaultSub"></span></div></div>
 <div id="loading">Loading Hatchlands...</div>
 
 <script>/**
@@ -1585,8 +1586,23 @@ function updateBoostHud(){
 }
 
 /* ---------- the coin vault: tap the coin counter ---------- */
-var VERSION='2026.12.27-b';
+var VERSION='2026.12.27-c';
+function showUpdate(){
+  if(document.getElementById('upd'))return;var d=document.createElement('button');d.id='upd';d.textContent='New version ready. Tap to update';
+  d.style.cssText='position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));padding:12px 20px;border:0;border-radius:999px;background:#2dbb7a;color:#fff;font:700 18px var(--font-display);box-shadow:0 4px 0 #1a7a4d';
+  d.onclick=function(){save();var go=function(){location.reload();};
+    try{caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x);}));}).then(function(){return navigator.serviceWorker&&navigator.serviceWorker.getRegistrations();}).then(function(r){(r||[]).forEach(function(x){x.unregister();});}).then(go,go);}catch(e){go();}};
+  document.body.appendChild(d);
+}
+function checkUpdate(){
+  if(location.protocol.indexOf('http')!==0)return;
+  try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==VERSION)showUpdate();}).catch(function(){});}catch(e){}
+}
+checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate();});setInterval(checkUpdate,300000);
 var vaultOn=false,vScene=new THREE.Scene(),vCam=new THREE.PerspectiveCamera(60,1,.1,200),vAng=.6,vPitch=.42,vDist=24,vBuilt=false,vPile=null,vPets=[];
+var BIGN=[[1e27,'octillion'],[1e24,'septillion'],[1e21,'sextillion'],[1e18,'quintillion'],[1e15,'quadrillion'],[1e12,'trillion'],[1e9,'billion'],[1e6,'million']];
+function bigWords(n){for(var i=0;i<BIGN.length;i++){if(n>=BIGN[i][0]){var v=n/BIGN[i][0];return (v>=100?Math.round(v):v>=10?v.toFixed(1).replace(/\.0$/,''):v.toFixed(2).replace(/0+$/,'').replace(/\.$/,''))+' '+BIGN[i][1];}}return Math.floor(n).toLocaleString('en-US');}
+function bigFull(n){n=Math.floor(n);if(n<1e6)return '';try{return BigInt(n).toLocaleString('en-US');}catch(e){return n.toLocaleString('en-US');}}
 function vaultBuild(){
   vScene.background=new THREE.Color(0x24110a);vScene.fog=new THREE.Fog(0x24110a,50,130);
   vScene.add(new THREE.HemisphereLight(0xffe2b0,0x3a2010,.85));
@@ -1630,7 +1646,8 @@ function vaultFill(){
   S.pets.slice(-14).forEach(function(pt,i){var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(ZONES[pt.z].animals[pt.i][0]),fog:false,depthWrite:false}));sp.scale.set(2.2,2.2,1);vScene.add(sp);
     vPets.push({sp:sp,a:rnd()*6.28,r:R*.35+rnd()*R*.7,ph:rnd()*6,R:R,H:H});});
   vDist=Math.min(40,Math.max(20,R*2.2+10));
-  $('#vaultAmt').textContent=S.coins<1e15?S.coins.toLocaleString('en-US'):fmtN(S.coins);
+  $('#vaultAmt').textContent=bigWords(S.coins);
+  $('#vaultFull').textContent=bigFull(S.coins);
   $('#vaultSub').textContent=S.pets.length?S.pets.length+' animals paying '+fmtN(petIncome())+' coins every 10 seconds':'Hatch animals to fill your vault!';
 }
 function vaultUpdate(dt){

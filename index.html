@@ -2009,7 +2009,7 @@ function updateBoostHud(){
 }
 
 /* ---------- the coin vault: tap the coin counter ---------- */
-var VERSION='2026.12.27-j';
+var VERSION='2026.12.28-a';
 function showUpdate(){
   if(document.getElementById('upd'))return;var d=document.createElement('button');d.id='upd';d.textContent='New version ready. Tap to update';
   d.style.cssText='position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));padding:12px 20px;border:0;border-radius:999px;background:#2dbb7a;color:#fff;font:700 18px var(--font-display);box-shadow:0 4px 0 #1a7a4d';
@@ -2092,7 +2092,7 @@ function vaultUpdate(dt){
       for(var k=0;k<n;k++){var c=vToss[vTi=(vTi+1)%vToss.length];c.a=true;c.x=x;c.y=q.sp.position.y+.4;c.z=z;var an=Math.random()*6.28,sp=2+Math.random()*4;c.vx=Math.cos(an)*sp;c.vz=Math.sin(an)*sp;c.vy=7+Math.random()*6;c.rx=Math.random()*6;c.rz=Math.random()*6;c.sx=(Math.random()-.5)*14;c.sz=(Math.random()-.5)*14;}}
   });
   for(var i=0;i<vToss.length;i++){var c=vToss[i];
-    if(c.a){c.vy-=24*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;c.rx+=c.sx*dt;c.rz+=c.sz*dt;if(c.y<pileH(c.x,c.z)+.25&&c.vy<0)c.a=false;}
+    if(c.a){c.vy-=24*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;c.rx+=c.sx*dt;c.rz+=c.sz*dt;if(Math.abs(c.x)>52){c.x=Math.sign(c.x)*52;c.vx*=-.4;}if(Math.abs(c.z)>52){c.z=Math.sign(c.z)*52;c.vz*=-.4;}if(c.y<pileH(c.x,c.z)+.25&&c.vy<0)c.a=false;}
     if(c.a){vTe.set(c.rx,0,c.rz);vTq.setFromEuler(vTe);vTp.set(c.x,c.y,c.z);vTm.compose(vTp,vTq,vTs);}else{vTp.set(0,-50,0);vTm.compose(vTp,vTq,vTz);}
     vTossMesh.setMatrixAt(i,vTm);}
   if(vTossMesh)vTossMesh.instanceMatrix.needsUpdate=true;
@@ -2107,14 +2107,30 @@ function vaultClose(){
 }
 (function(){
   var v=$('#vault');
-  v.addEventListener('pointerdown',function(ev){if(ev.target.id==='vaultClose')return;vDrag=true;vLX=ev.clientX;vLY=ev.clientY;try{v.setPointerCapture(ev.pointerId);}catch(e){}});
-  v.addEventListener('pointermove',function(ev){if(!vDrag)return;vAng-=(ev.clientX-vLX)*.008;vPitch=clamp(vPitch+(ev.clientY-vLY)*.004,.12,1.1);vLX=ev.clientX;vLY=ev.clientY;});
+  var vPtr={},vMulti=false,vMid=null;
+  function vPn(){return Object.keys(vPtr).length;}
+  function vMidPt(){var k=Object.keys(vPtr),a=vPtr[k[0]],b=vPtr[k[1]];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+  v.addEventListener('pointerdown',function(ev){if(ev.target.id==='vaultClose')return;if(vPn()===0)vMulti=false;vPtr[ev.pointerId]={x:ev.clientX,y:ev.clientY};if(vPn()>=2){vMulti=true;vDrag=false;vMid=vMidPt();}});
+  v.addEventListener('pointermove',function(ev){
+    if(!vPtr[ev.pointerId])return;vPtr[ev.pointerId]={x:ev.clientX,y:ev.clientY};
+    if(vPn()<2||!vMid||!vTossMesh)return;
+    var m=vMidPt(),dx=m.x-vMid.x,dy=m.y-vMid.y;vMid=m;var d=Math.hypot(dx,dy);if(d<2)return;
+    var r=new THREE.Vector3().setFromMatrixColumn(vCam.matrixWorld,0);r.y=0;r.normalize();
+    var f=new THREE.Vector3(-r.z,0,r.x);if(f.dot(new THREE.Vector3(Math.cos(vAng),0,Math.sin(vAng)))>0)f.negate();
+    var dir=r.multiplyScalar(dx).add(f.multiplyScalar(-dy)).normalize(),sp=Math.min(46,10+d*1.6),n=Math.min(12,1+Math.floor(d/4));
+    for(var k=0;k<n;k++){var c=vToss[vTi=(vTi+1)%vToss.length],a=Math.random()*6.28,rr2=Math.random()*vTR*.5;c.a=true;c.x=Math.cos(a)*rr2;c.z=Math.sin(a)*rr2;c.y=pileH(c.x,c.z)+.8;var sv=sp*(.7+Math.random()*.5);c.vx=dir.x*sv+(Math.random()-.5)*3;c.vz=dir.z*sv+(Math.random()-.5)*3;c.vy=6+Math.random()*9;c.rx=Math.random()*6;c.rz=Math.random()*6;c.sx=(Math.random()-.5)*20;c.sz=(Math.random()-.5)*20;}
+    vPets.forEach(function(q){if(Math.random()<.25){q.vx+=dir.x*sp*.25;q.vz+=dir.z*sp*.25;q.vy=Math.max(q.vy,5+Math.random()*5);}});
+  });
+  function vPup(ev){delete vPtr[ev.pointerId];if(vPn()<2)vMid=null;}
+  v.addEventListener('pointerup',vPup);v.addEventListener('pointercancel',vPup);
+  v.addEventListener('pointerdown',function(ev){if(ev.target.id==='vaultClose')return;if(vMulti)return;vDrag=true;vLX=ev.clientX;vLY=ev.clientY;try{v.setPointerCapture(ev.pointerId);}catch(e){}});
+  v.addEventListener('pointermove',function(ev){if(!vDrag||vMulti)return;vAng-=(ev.clientX-vLX)*.008;vPitch=clamp(vPitch+(ev.clientY-vLY)*.004,.12,1.1);vLX=ev.clientX;vLY=ev.clientY;});
   v.addEventListener('pointerup',function(){vDrag=false;});v.addEventListener('pointercancel',function(){vDrag=false;});
   var tdn=null;
   v.addEventListener('pointerdown',function(ev){tdn={x:ev.clientX,y:ev.clientY,t:performance.now(),c:ev.target.id==='vaultClose'};});
   v.addEventListener('pointerup',function(ev){
     if(!tdn||tdn.c)return;var d=Math.hypot(ev.clientX-tdn.x,ev.clientY-tdn.y),dt2=performance.now()-tdn.t;tdn=null;
-    if(d>10||dt2>500||!vTossMesh)return;
+    if(d>10||dt2>500||!vTossMesh||vMulti)return;
     var rc=v.getBoundingClientRect(),nx=(ev.clientX-rc.left)/rc.width*2-1,ny=-((ev.clientY-rc.top)/rc.height*2-1);
     var o=new THREE.Vector3(nx,ny,.5).unproject(vCam).sub(vCam.position).normalize(),hx=null,hz=null,hy=0;
     for(var t=2;t<120;t+=.4){var px=vCam.position.x+o.x*t,py=vCam.position.y+o.y*t,pz=vCam.position.z+o.z*t;if(py<=pileH(px,pz)+.5||py<.3){hx=px;hz=pz;hy=Math.max(py,pileH(px,pz));break;}}

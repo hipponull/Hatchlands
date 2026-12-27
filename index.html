@@ -129,6 +129,9 @@ body.vaulting #hud{visibility:hidden}
 .tag.safe{background:var(--leaf)}
 .tag.carry{background:var(--plum)}
 .tag.pu{background:#ff9a1f}
+.pill.low{background:#ff5d73;color:#fff;animation:pls .8s ease-in-out infinite}@keyframes pls{50%{transform:scale(1.08)}}
+#view.shake{animation:shk .12s linear 14}@keyframes shk{0%{transform:translate(0,0)}25%{transform:translate(-14px,6px)}50%{transform:translate(12px,-8px)}75%{transform:translate(-10px,-6px)}100%{transform:translate(0,0)}}
+body.alarm::after{content:'';position:fixed;inset:0;background:rgba(255,60,60,.3);pointer-events:none;z-index:50;animation:alm 1.6s ease-out forwards}@keyframes alm{from{opacity:1}to{opacity:0}}
 .pill small{font:600 14px var(--font-body);color:var(--ink-soft);margin-left:-4px}
 [hidden]{display:none!important}
 .rbtn{pointer-events:auto;position:fixed;right:calc(max(16px,env(safe-area-inset-right,0px)) + 150px);min-height:50px;padding:8px 18px;border:3px solid #fff;border-radius:14px;background:var(--coral);color:#fff;font:700 20px var(--font-display);letter-spacing:.03em;box-shadow:0 5px 0 var(--coral-deep)}
@@ -168,7 +171,7 @@ body.vaulting #hud{visibility:hidden}
 
 <div id="hud">
   <div class="top">
-    <div class="l"><div class="prow"><div class="pill"><span class="coin"></span><b id="coins">0</b><small id="income"></small></div><div class="pill lvl">Level <b id="lvl">1</b></div><div class="pill lvl">Time <b id="clock">0:00</b></div></div>
+    <div class="l"><div class="prow"><div class="pill"><span class="coin"></span><b id="coins">0</b><small id="income"></small></div><div class="pill lvl">Level <b id="lvl">1</b></div><div class="pill lvl">Time <b id="clock">0:00</b></div><div class="pill lvl" id="leftPill" hidden>Left <b id="leftT">0:00</b></div></div>
       <div class="boost" id="boost"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></svg><span class="bar"><i id="boostFill"></i></span><b id="boostTxt">x1.0</b></div></div>
     <div class="mid">
       <div class="zone" id="zoneName">Mossy Forest<small id="zoneSub">Animals 0 of 6</small></div>
@@ -282,12 +285,14 @@ var TREADS=[
  {n:'Cosmic Tread',bonus:25.00,cost:1e30},
  {n:'Galaxy Tread',bonus:35.00,cost:1e33},
  {n:'Mythic Tread',bonus:50.00,cost:1e36},
- {n:'Omega Tread',bonus:70.00,cost:1e40}
+ {n:'Omega Tread',bonus:70.00,cost:1e40},
+ {n:'Ultra Tread',bonus:100.00,cost:1e42},
+ {n:'Absolute Tread',bonus:160.00,cost:1e46}
 ];
 
 /* ---------- save ---------- */
 var SKEY='hatchlands-save-v1';
-function defSave(){return {coins:0,tread:0,found:ZONES.map(function(){return [0,0,0,0,0,0];}),tables:[2,3,4,5],tiers:ZONES.map(function(){return 0;}),fT:ZONES.map(function(){return [[0,0,0,0,0,0],[0,0,0,0,0,0]];}),time:0,pen:[],pets:[],maths:true,sound:true,right:0,started:false,view:'third'};}
+function defSave(){return {coins:0,tread:0,found:ZONES.map(function(){return [0,0,0,0,0,0];}),tables:[2,3,4,5],tiers:ZONES.map(function(){return 0;}),fT:ZONES.map(function(){return [[0,0,0,0,0,0],[0,0,0,0,0,0]];}),time:0,pen:[],pets:[],maths:true,sound:true,right:0,started:false,view:'third',limit:0};}
 var S=defSave();
 function loadSave(data){
   try{
@@ -1829,6 +1834,7 @@ function panelStart(){
     [2,3,4,5,6,7,8,9,10,11,12].map(function(n){return '<button class="chip" data-act="tbl" data-n="'+n+'" aria-pressed="'+(S.tables.indexOf(n)>=0)+'">'+n+'×</button>';}).join('')+'</div>'+
     '<div class="row"><span>Maths questions</span><button class="chip" data-act="maths" aria-pressed="'+S.maths+'">'+(S.maths?'On':'Off')+'</button></div>'+
     '<div class="row"><span>Sound</span><button class="chip" data-act="sound" aria-pressed="'+S.sound+'">'+(S.sound?'On':'Off')+'</button></div>'+
+    '<div class="row"><span>Play limit</span><span class="chips" style="margin:0">'+[0,15,30,45,60].map(function(m){return '<button class="chip" data-act="lim" data-m="'+m+'" aria-pressed="'+((S.limit|0)===m)+'">'+(m?m+' min':'Off')+'</button>';}).join('')+'</span></div>'+
     '<div class="row"><span>Backup</span><span><button class="chip" data-act="backup">Save to Files</button> <button class="chip" data-act="restore">Load</button></span></div>'+
     '<p class="ver" style="text-align:left;margin:4px 0 8px">On this device now: '+totalFound()+' animals, '+fmtN(S.coins)+' coins</p>'+
     '<div class="how"><b>Left thumb</b> walks. <b>Right thumb</b> looks around. The <b>purple button</b> jumps. Treadmills make you faster. Hatched animals pay you coins again and again. Each nest has one sleepy <b>guardian</b>. Grab an egg and it wakes up and chases you! Run the egg to the <b>pen</b> in the Safe Zone. It hatches into an animal after 2 or 4 minutes, and animals in your pen keep earning coins. From level 4, Santa-hat eggs go to the <b>reindeer</b> for power-ups. Buy faster treadmills at the <b>store</b> by solving two sums.</div>'+
@@ -1896,6 +1902,7 @@ var handlers={
   close:function(){grace=Math.max(grace,2);closePanel();},
   store:function(){panelTread();},
   pu:function(b){var e=carried;if(!e||!e.santa)return;var k=b.dataset.k;pu[k]=k==='turbo'?60:k==='shield'?180:120;removeEgg(e);carryMesh.visible=false;carryHat.visible=false;allReturn();sfx.good();toast('Power-up on!');grace=Math.max(grace,1.5);closePanel();},
+  lim:function(b){S.limit=+b.dataset.m;limitLeft=S.limit*60;limitWarned=false;limitDone=false;save();card.querySelectorAll('[data-act=lim]').forEach(function(c){c.setAttribute('aria-pressed',+c.dataset.m===S.limit);});updateBoostHud();},
   close2:function(){grace=Math.max(grace,1.5);closePanel();},
   ans:function(b){
     if(!quiz)return;
@@ -1978,16 +1985,31 @@ var warnEl=$('#warn'),safeEl=$('#safeTag');
 var carryEl=$('#carryTag'),puEl=$('#puTag'),dropEl=$('#dropBtn'),escEl=$('#escBtn');
 function updateTags(){playerSafe=inSafe(P.x,P.z,0)>=0;warnEl.hidden=!(anyChase&&!playerSafe);safeEl.hidden=!playerSafe;carryEl.hidden=!carried;var pt=[];if(pu.turbo>0)pt.push('Turbo '+fmtTime(pu.turbo));if(pu.shield>0)pt.push('Shield');if(pu.dbl>0)pt.push('x2 coins '+fmtTime(pu.dbl));puEl.hidden=!pt.length;puEl.textContent=pt.join(' / ');dropEl.hidden=!(carried&&!playerSafe);escEl.hidden=playerSafe;}
 function fmtTime(t){t=Math.floor(t||0);var h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;return (h?h+':'+(m<10?'0':''):'')+m+':'+(sec<10?'0':'')+sec;}
-var clockEl=$('#clock');
+var clockEl=$('#clock'),leftPill=$('#leftPill'),leftEl=$('#leftT');
+var limitLeft=null,limitWarned=false,limitDone=false;
+function limitAlarm(msg){
+  canvas.classList.remove('shake');document.body.classList.remove('alarm');void canvas.offsetWidth;canvas.classList.add('shake');document.body.classList.add('alarm');
+  setTimeout(function(){canvas.classList.remove('shake');document.body.classList.remove('alarm');},1800);
+  toast(msg);try{sfx.bad&&sfx.bad();setTimeout(function(){sfx.bad&&sfx.bad();},350);setTimeout(function(){sfx.bad&&sfx.bad();},700);}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200,100,200]);}catch(e){}
+}
+function tickLimit(dt){
+  if(!(S.limit>0))return;
+  if(limitLeft===null)limitLeft=S.limit*60;
+  limitLeft-=dt;
+  if(!limitWarned&&limitLeft<=60&&limitLeft>0){limitWarned=true;limitAlarm('One minute of play time left!');}
+  if(!limitDone&&limitLeft<=0){limitDone=true;limitLeft=0;limitAlarm("Time's up! Ask a grown-up.");}
+}
 function updateBoostHud(){
   clockEl.textContent=fmtTime(S.time);
+  leftPill.hidden=!(S.limit>0);if(S.limit>0){if(limitLeft===null)limitLeft=S.limit*60;leftEl.textContent=fmtTime(Math.max(0,limitLeft));leftPill.classList.toggle('low',limitLeft<=60);}
   var rate=baseSpeed()/7.5*(pu.turbo>0?1.5:1);boostFill.style.width=Math.round(clamp(Math.log(rate)/Math.log(300),0,1)*100)+'%';
   boostTxt.textContent='x'+rate.toFixed(1);
   boostEl.classList.toggle('on',boost>.02);
 }
 
 /* ---------- the coin vault: tap the coin counter ---------- */
-var VERSION='2026.12.27-g';
+var VERSION='2026.12.27-i';
 function showUpdate(){
   if(document.getElementById('upd'))return;var d=document.createElement('button');d.id='upd';d.textContent='New version ready. Tap to update';
   d.style.cssText='position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));padding:12px 20px;border:0;border-radius:999px;background:#2dbb7a;color:#fff;font:700 18px var(--font-display);box-shadow:0 4px 0 #1a7a4d';
@@ -2108,7 +2130,7 @@ function vaultClose(){
 function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
-  if(!paused){update(dt);S.time=(S.time||0)+dt;dirty=true;}else if(!S.started)P.yaw+=dt*.1;
+  if(!paused){update(dt);S.time=(S.time||0)+dt;tickLimit(dt);dirty=true;}else if(!S.started)P.yaw+=dt*.1;
   eggs.forEach(function(e){e.m.rotation.y+=dt*.9;e.m.position.y=1.35+Math.sin(T*2+e.ph)*.18;});
   updateCoinMesh();renderGuards();
   var bob=Math.sin(P.bob)*Math.min(1,Math.hypot(P.vx,P.vz)/6)*.06;

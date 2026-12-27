@@ -1834,7 +1834,7 @@ function panelStart(){
     [2,3,4,5,6,7,8,9,10,11,12].map(function(n){return '<button class="chip" data-act="tbl" data-n="'+n+'" aria-pressed="'+(S.tables.indexOf(n)>=0)+'">'+n+'×</button>';}).join('')+'</div>'+
     '<div class="row"><span>Maths questions</span><button class="chip" data-act="maths" aria-pressed="'+S.maths+'">'+(S.maths?'On':'Off')+'</button></div>'+
     '<div class="row"><span>Sound</span><button class="chip" data-act="sound" aria-pressed="'+S.sound+'">'+(S.sound?'On':'Off')+'</button></div>'+
-    '<div class="row"><span>Play limit</span><span class="chips" style="margin:0">'+[0,15,30,45,60].map(function(m){return '<button class="chip" data-act="lim" data-m="'+m+'" aria-pressed="'+((S.limit|0)===m)+'">'+(m?m+' min':'Off')+'</button>';}).join('')+'</span></div>'+
+    '<div class="row"><span>Play limit</span><span class="chips" style="margin:0">'+[0,5,10,30,60].map(function(m){return '<button class="chip" data-act="lim" data-m="'+m+'" aria-pressed="'+((S.limit|0)===m)+'">'+(m?m+' min':'Off')+'</button>';}).join('')+'</span></div>'+
     '<div class="row"><span>Backup</span><span><button class="chip" data-act="backup">Save to Files</button> <button class="chip" data-act="restore">Load</button></span></div>'+
     '<p class="ver" style="text-align:left;margin:4px 0 8px">On this device now: '+totalFound()+' animals, '+fmtN(S.coins)+' coins</p>'+
     '<div class="how"><b>Left thumb</b> walks. <b>Right thumb</b> looks around. The <b>purple button</b> jumps. Treadmills make you faster. Hatched animals pay you coins again and again. Each nest has one sleepy <b>guardian</b>. Grab an egg and it wakes up and chases you! Run the egg to the <b>pen</b> in the Safe Zone. It hatches into an animal after 2 or 4 minutes, and animals in your pen keep earning coins. From level 4, Santa-hat eggs go to the <b>reindeer</b> for power-ups. Buy faster treadmills at the <b>store</b> by solving two sums.</div>'+
@@ -2009,7 +2009,7 @@ function updateBoostHud(){
 }
 
 /* ---------- the coin vault: tap the coin counter ---------- */
-var VERSION='2026.12.27-i';
+var VERSION='2026.12.27-j';
 function showUpdate(){
   if(document.getElementById('upd'))return;var d=document.createElement('button');d.id='upd';d.textContent='New version ready. Tap to update';
   d.style.cssText='position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));padding:12px 20px;border:0;border-radius:999px;background:#2dbb7a;color:#fff;font:700 18px var(--font-display);box-shadow:0 4px 0 #1a7a4d';

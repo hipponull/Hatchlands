@@ -207,7 +207,7 @@ var loading=$('#loading');
 if(!window.THREE){loading.textContent='The 3D engine could not load. Check the connection and reload the page.';return;}
 
 /* ---------- data ---------- */
-var ZLEN=150, HALF=22, NZ=14, SAFE_LEN=110, SBACK=106;
+var ZLEN=150, HALF=22, NZ=19, SAFE_LEN=110, SBACK=106;
 var ZONES=[
  {name:'Mossy Forest',sky:0x8fd6ff,fog:0xcdeeff,ground:0x6cc16a,ground2:0x58ad5a,glow:0x7dffb0,egg:0x58c47a,tint:'#dff6e4',edge:0x2f9a4b,mtn:0x5bb08a,
   animals:[['🐇','Rabbit'],['🦊','Fox'],['🦔','Hedgehog'],['🦉','Owl'],['🐿️','Squirrel'],['🐻','Bear']]},
@@ -236,11 +236,21 @@ var ZONES=[
  {name:'Star Fields',sky:0x0b0b2a,fog:0x1c1c4a,ground:0x3b3a52,ground2:0x2e2d44,glow:0x7af0ff,egg:0x7af0ff,tint:'#dcf8ff',edge:0x7af0ff,mtn:0x3a3a6a,
   animals:[['👽','Moon alien'],['🦑','Star squid'],['👾','Pixel bug'],['🐛','Comet worm'],['🤖','Rover bot'],['🐙','Void kraken']]},
  {name:'Orc Wastes',sky:0x8a9a5a,fog:0xb0b87a,ground:0x6a6a44,ground2:0x55553a,glow:0xb0ff3a,egg:0x7ac83a,tint:'#eaffd0',edge:0x4a6a1a,mtn:0x5a5a3a,
-  animals:[['👹','Ogre'],['🧟','Orc grunt'],['🐗','Warboar'],['👺','Orc chief'],['🦏','War rhino'],['🐉','Siege wyrm']]}
+  animals:[['👹','Ogre'],['🧟','Orc grunt'],['🐗','Warboar'],['👺','Orc chief'],['🦏','War rhino'],['🐉','Siege wyrm']]},
+ {name:'Treetop Village',style:'tree',lum:1,bark:0x6a4a2a,sky:0xbfe8a0,fog:0xdff5c0,ground:0x9a7a4a,ground2:0x86683c,glow:0xffe27a,egg:0xd49a4a,tint:'#fff1d0',edge:0x6a4a2a,mtn:0x4f9a3a,
+  animals:[['🧸','Teddy scout'],['🐿️','Glider squirrel'],['🦉','Lookout owl'],['🐒','Vine monkey'],['🦝','Hood raccoon'],['🐻','Chief bear']]},
+ {name:'Moonlit Canopy',style:'tree',lum:.6,bark:0x3a3050,sky:0x1a2a5a,fog:0x34508a,ground:0x5a4a6a,ground2:0x4a3a5a,glow:0xffe27a,egg:0x9ab8ff,tint:'#dfe8ff',edge:0xffe27a,mtn:0x2a5a6a,
+  animals:[['🦇','Lantern bat'],['🦉','Moon owl'],['🐈‍⬛','Night cat'],['🦊','Silver fox'],['🦌','Antler stag'],['🐺','Moon wolf']]},
+ {name:'Redwood Heights',style:'tree',lum:.9,bark:0x7a3a22,sky:0xffa86a,fog:0xffd2a0,ground:0x9a5a3a,ground2:0x8a4a2e,glow:0xff9a4a,egg:0xe0643a,tint:'#ffe3d0',edge:0xc8643a,mtn:0x6a7a3a,
+  animals:[['🦅','Sky hawk'],['🐿️','Acorn chief'],['🐻','Cinnamon bear'],['🦫','Beaver builder'],['🦥','Sloth'],['🐆','Tree leopard']]},
+ {name:'Crystal Tunnels',style:'cave',lum:.5,sky:0x120a26,fog:0x2a1a4a,ground:0x4a4466,ground2:0x3a3456,glow:0xb06aff,egg:0xc07aff,tint:'#f0e0ff',edge:0xb06aff,mtn:0x3a2f5a,
+  animals:[['🦡','Gem mole'],['🐛','Crystal grub'],['🦇','Cave bat'],['🕷️','Gem spider'],['🐍','Crystal serpent'],['🗿','Crystal golem']]},
+ {name:'Glowworm Mines',style:'cave',lum:.5,sky:0x0a1a18,fog:0x1a3a34,ground:0x4a3a2a,ground2:0x3a2e20,glow:0x7aff9a,egg:0x5aff9a,tint:'#dfffe8',edge:0x7aff9a,mtn:0x2a3a34,
+  animals:[['🍄','Mushroom sprite'],['🐛','Glowworm'],['🦎','Cave gecko'],['🐜','Ant miner'],['🐌','Giant snail'],['🐉','Cave wyrm']]}
 ];
 var TOTAL=ZONES.length*6;
-var PAY=[10,250,5000,1e5,2.5e6,1e8,5e9,5e11,5e13,5e15,5e17,5e19,5e21,5e23],TM=[1,50,2500],MUL=[1,1,2,3,6,12];
-function fmtN(n){n=Math.floor(n);var u=[[1e27,'Oc'],[1e24,'Sp'],[1e21,'Sx'],[1e18,'Qi'],[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];for(var i=0;i<u.length;i++){if(n>=u[i][0]){var v=n/u[i][0];return (v>=100?Math.round(v):v>=10?v.toFixed(1).replace(/\.0$/,''):v.toFixed(2).replace(/0$/,'').replace(/\.0$/,''))+u[i][1];}}return ''+n;}
+var PAY=[10,250,5000,1e5,2.5e6,1e8,5e9,5e11,5e13,5e15,5e17,5e19,5e21,5e23,5e25,5e27,5e29,5e31,5e33],TM=[1,50,2500],MUL=[1,1,2,3,6,12];
+function fmtN(n){n=Math.floor(n);var u=[[1e36,'Ud'],[1e33,'Dc'],[1e30,'No'],[1e27,'Oc'],[1e24,'Sp'],[1e21,'Sx'],[1e18,'Qi'],[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];for(var i=0;i<u.length;i++){if(n>=u[i][0]){var v=n/u[i][0];return (v>=100?Math.round(v):v>=10?v.toFixed(1).replace(/\.0$/,''):v.toFixed(2).replace(/0$/,'').replace(/\.0$/,''))+u[i][1];}}return ''+n;}
 var TREADS=[
  {n:'Walking',bonus:0,cost:0},
  {n:'Wobbly Mat',bonus:.10,cost:300},
@@ -256,7 +266,10 @@ var TREADS=[
  {n:'Nova Tread',bonus:3.60,cost:5e19},
  {n:'Quasar Tread',bonus:5.00,cost:1e22},
  {n:'Hyper Tread',bonus:7.50,cost:2e22},
- {n:'Infinity Tread',bonus:11.00,cost:1e25}
+ {n:'Infinity Tread',bonus:11.00,cost:1e25},
+ {n:'Eternal Tread',bonus:17.00,cost:1e27},
+ {n:'Cosmic Tread',bonus:25.00,cost:1e30},
+ {n:'Galaxy Tread',bonus:35.00,cost:1e33}
 ];
 
 /* ---------- save ---------- */
@@ -297,8 +310,8 @@ scene.background=new THREE.Color(ZONES[0].sky);
 scene.fog=new THREE.Fog(ZONES[0].fog,28,175);
 var camera=new THREE.PerspectiveCamera(70,1,.1,300);
 camera.rotation.order='YXZ';
-scene.add(new THREE.HemisphereLight(0xffffff,0x9aa7c7,.95));
-var sun=new THREE.DirectionalLight(0xffffff,.65);sun.position.set(30,60,20);scene.add(sun);
+var hemi=new THREE.HemisphereLight(0xffffff,0x9aa7c7,.95);scene.add(hemi);
+var sun=new THREE.DirectionalLight(0xffffff,.65);var sunI=.65;sun.position.set(30,60,20);scene.add(sun);
 
 function resize(){
   var w=window.innerWidth,h=window.innerHeight;
@@ -379,13 +392,14 @@ var G={
   hedge:new THREE.SphereGeometry(1,8,6),
   mtn:new THREE.ConeGeometry(1,1,6).translate(0,.5,0),
   cbox:new THREE.BoxGeometry(1,1,1).translate(0,.5,0),
-  cloud:new THREE.SphereGeometry(1,8,6)
+  cloud:new THREE.SphereGeometry(1,8,6),
+  stal:new THREE.ConeGeometry(.9,4,6).rotateX(Math.PI).translate(0,-2,0)
 };
 
 /* ground with zone colours */
 (function(){
   var L=ZLEN*NZ+80+SAFE_LEN,W=HALF*2+170,cz=(30+SAFE_LEN)-L/2;
-  var geo=new THREE.PlaneGeometry(W,L,60,700);geo.rotateX(-Math.PI/2);geo.translate(0,0,cz);
+  var geo=new THREE.PlaneGeometry(W,L,60,900);geo.rotateX(-Math.PI/2);geo.translate(0,0,cz);
   var pos=geo.attributes.position,n=pos.count,col=new Float32Array(n*3);
   var gc=ZONES.map(function(z){return [new THREE.Color(z.ground),new THREE.Color(z.ground2)];});
   var water=new THREE.Color(0x46c8d8),a=new THREE.Color(),b=new THREE.Color(),safeA=new THREE.Color(0x6fcf8c),safeB=new THREE.Color(0x5fc27c),pathC=new THREE.Color(0xe3d3a8);
@@ -408,7 +422,10 @@ var G={
 /* scenery */
 var SAFEZ={mtn:0x7ec9a0,edge:0x5fbf86};
 function mountains(zi){
-  var Z=ZONES[zi]||SAFEZ,cl=[],z0=zi<0?SAFE_LEN+10:-zi*ZLEN,z1=zi<0?0:-(zi+1)*ZLEN;
+  var Z=ZONES[zi]||SAFEZ;
+  if(Z.style==='tree'){treeWalls(zi,Z);return;}
+  if(Z.style==='cave'){caveWalls(zi,Z);return;}
+  var cl=[],z0=zi<0?SAFE_LEN+10:-zi*ZLEN,z1=zi<0?0:-(zi+1)*ZLEN;
   var base=new THREE.Color(Z.mtn),hi=new THREE.Color(Z.edge).lerp(new THREE.Color(0xffffff),.3),c=new THREE.Color();
   /* canyon walls: two stacked layers of rock blocks down both sides */
   for(var z=z0;z>z1;z-=9){for(var sd=-1;sd<=1;sd+=2){
@@ -615,7 +632,100 @@ function orcs(zi){
   inst(G.rock,matP,deco(zi,60).map(function(p){return {x:p.x,z:p.z,sx:rr(.3,.6),sy:rr(.3,.5),color:0xe8e4d8};}));
   rocks(zi,18,[0x5a5a3a,0x6a6a48,0x4a4a30],.9,2);
 }
-var BUILD=[forest,savanna,shore,frost,candy,lava,skyk,bay,shrine,grove,keep,peaks,space,orcs];
+/* ---- treetop worlds: a plank walkway among giant trunks, huts, platforms and rope bridges high above ---- */
+function treeWalls(zi,Z){
+  var z0=-zi*ZLEN,z1=-(zi+1)*ZLEN,bark=new THREE.Color(Z.bark),leaf=new THREE.Color(Z.mtn),c=new THREE.Color();
+  var tr=[],lf=[],box=[],roof=[],lan=[],rope=[],far=[],lc=Z.glow;
+  var woods=[0x8a6a40,0x7a5a34,0x9a7a4a],roofs=zi===15?[0x3a5a8a,0x5a3a8a,0x2a6a6a]:[0x4a8a3a,0xb04a3a,0x3a6a8a];
+  var bz=z0-20;
+  for(var z=z0;z>z1;z-=9){for(var sd=-1;sd<=1;sd+=2){
+    var s=rr(3.4,5.2),x=sd*(HALF+3+s*.6+rr(0,3)),h=rr(10,14),zz=z-rr(1,7);
+    tr.push({x:x,z:zz,sx:s,sy:h,color:c.copy(bark).multiplyScalar(rr(.75,1.05)).getHex()});
+    lf.push({x:x+rr(-2,2),y:3.6*h*.85,z:zz,sx:rr(6,9),sy:rr(4,6),sz:rr(6,9),color:c.copy(leaf).multiplyScalar(rr(.7,1.1)).getHex()});
+    if(R()<.6){
+      var yy=rr(14,26),px=sd*(HALF+5);
+      box.push({x:px,y:yy,z:zz,sx:8,sy:.5,sz:8,color:pick(woods)});
+      box.push({x:px,y:yy+.5,z:zz,sx:4.4,sy:3,sz:4.4,color:pick(woods)});
+      roof.push({x:px,y:yy+3.5,z:zz,sx:1.8,sy:2.6,sz:1.8,color:pick(roofs)});
+      lan.push({x:sd*(HALF+1.4),y:yy+1.6,z:zz+2.6,sx:2,color:lc},{x:sd*(HALF+1.4),y:yy+1.6,z:zz-2.6,sx:2,color:lc});
+      rope.push({x:sd*(HALF+1.2),z:zz+3.6,sx:.3,sy:yy/3.6,color:0xc8a870});
+    }
+  }
+  if(z<bz){bz=z-rr(30,46);var by=rr(20,27);
+    box.push({x:0,y:by,z:z,sx:(HALF+9)*2,sy:.35,sz:2,color:0x9a7a4a});
+    box.push({x:0,y:by+1.1,z:z-.9,sx:(HALF+9)*2,sy:.12,sz:.12,color:0x7a5a34},{x:0,y:by+1.1,z:z+.9,sx:(HALF+9)*2,sy:.12,sz:.12,color:0x7a5a34});
+    for(var l=-3;l<=3;l++)lan.push({x:l*9,y:by-.9,z:z,sx:1.6,color:lc});}
+  }
+  for(var i=0;i<14;i++)lf.push({x:rr(-HALF,HALF),y:rr(46,60),z:z0-rr(0,ZLEN),sx:rr(8,12),sy:rr(4,6),sz:rr(8,12),color:c.copy(leaf).multiplyScalar(rr(.6,.9)).getHex()});
+  for(var sd2=-1;sd2<=1;sd2+=2){for(var j=0;j<6;j++)far.push({x:sd2*(HALF+rr(26,70)),z:z0-rr(0,ZLEN),sx:rr(5,8),sy:rr(18,26),color:c.copy(bark).multiplyScalar(.7).getHex()});}
+  inst(G.thin,matP,tr.concat(far));inst(G.ball,matP,lf);inst(G.cbox,matP,box);inst(G.umb,matP,roof);inst(G.flower,matB,lan);inst(G.thin,matP,rope);
+}
+function treetop(zi){
+  var Z=ZONES[zi],z0=-zi*ZLEN,pl=[],i;
+  for(var z=z0-1.2;z>z0-ZLEN;z-=2.4)pl.push({x:0,y:.02,z:z,sx:HALF*2,sy:.07,sz:1.9,color:(i=Math.round(z/2.4))%2?0x8a6a40:0x7a5a34});
+  inst(G.cbox,matP,pl);
+  var rl=[],post=[],lan=[];
+  [-1,1].forEach(function(sd){
+    rl.push({x:sd*(HALF-.4),y:1.2,z:z0-ZLEN/2,sx:.16,sy:.16,sz:ZLEN,color:0x6a4a2a},{x:sd*(HALF-.4),y:.65,z:z0-ZLEN/2,sx:.12,sy:.12,sz:ZLEN,color:0x6a4a2a});
+    for(var z2=z0-3;z2>z0-ZLEN;z2-=6){post.push({x:sd*(HALF-.4),z:z2,sx:.5,sy:.5,color:0x5a3a22});if(Math.round(z2/6)%2===0)lan.push({x:sd*(HALF-.4),y:1.95,z:z2,sx:1.6,color:Z.glow});}
+  });
+  inst(G.cbox,matP,rl);inst(G.thin,matP,post);inst(G.flower,matB,lan);
+  var tp=spots(zi,12,1.7,2),tb=obstacles.length-tp.length;
+  inst(G.thin,matP,tp.map(function(p,i){var sc=rr(3.6,5);obstacles[tb+i].r=sc*.38;return {x:p.x,z:p.z,sx:sc,sy:rr(14,18),color:pick([Z.bark,0x7a5a3a])};}));
+  var mp=spots(zi,22,.7,1.5),mc=[],ms=[];
+  mp.forEach(function(p){var s=rr(.8,1.5);ms.push({x:p.x,z:p.z,sx:.5*s,sy:.5*s,color:0xf3e6c8});mc.push({x:p.x,y:1.9*s,z:p.z,sx:1.2*s,sy:.8*s,color:pick(zi===15?[0x7a9aff,0xb07aff,0x7affd0]:[0xff5d73,0xffc83d,0xff8fc1])});});
+  inst(G.thin,matP,ms);inst(G.mound,zi===15?matB:matP,mc);
+  inst(G.tuft,matL,deco(zi,200).map(function(p){return {x:p.x,z:p.z,sx:rr(.8,1.4),sy:rr(.8,1.6),color:pick(zi===15?[0x3a6a6a,0x4a7a8a]:[0x4aaa4a,0x6ac05a])};}));
+  inst(G.flower,matB,deco(zi,120).map(function(p){return {x:p.x,y:rr(.2,1),z:p.z,sx:rr(.8,1.4),color:pick(zi===15?[0xffe27a,0x9ab8ff,0xffffff]:[0xffd23f,0xff6fa5,0xffffff])};}));
+  rocks(zi,8,[0x7a7468,0x8a8478],.7,1.4);
+}
+/* ---- underground worlds: rock tunnels with a low ceiling, glowing crystals and lamps ---- */
+function caveWalls(zi,Z){
+  var z0=-zi*ZLEN,z1=-(zi+1)*ZLEN,base=new THREE.Color(Z.mtn),c=new THREE.Color(),cl=[],st=[],i;
+  for(var z=z0;z>z1;z-=7){for(var sd=-1;sd<=1;sd+=2){
+    var w=rr(10,16),h=rr(34,44),d=rr(8,10);
+    cl.push({x:sd*(HALF+2.5+w/2-rr(0,1.2)),z:z-4,sx:w,sy:h,sz:d,color:c.copy(base).multiplyScalar(rr(.6,1)).getHex()});
+  }
+  cl.push({x:0,y:27,z:z-4,sx:(HALF+16)*2,sy:8,sz:9.5,color:c.copy(base).multiplyScalar(rr(.5,.75)).getHex()});}
+  for(i=0;i<50;i++)st.push({x:rr(-HALF-3,HALF+3),y:27.4,z:z0-rr(2,ZLEN-2),sx:rr(.7,1.7),sy:rr(.6,2),color:c.copy(base).lerp(new THREE.Color(Z.edge),rr(0,.35)).getHex()});
+  inst(G.cbox,matP,cl);inst(G.stal,matP,st);
+}
+function archway(zi,z,col,wood){
+  var pc=wood?0x6a4a2a:0x3a3050,it=[];
+  it.push({x:-(HALF-1.5),z:z,sx:2.4,sy:wood?11:15,sz:2.4,color:pc},{x:HALF-1.5,z:z,sx:2.4,sy:wood?11:15,sz:2.4,color:pc});
+  inst(G.cbox,matP,it.concat([{x:0,y:wood?11:15,z:z,sx:HALF*2,sy:wood?1:2.4,sz:wood?1.1:2.4,color:pc}]));
+  obstacles.push({x:-(HALF-1.5),z:z,r:1.5},{x:HALF-1.5,z:z,r:1.5});
+  inst(G.cbox,matB,[{x:0,y:wood?10.4:14.4,z:z+(wood?0:0),sx:HALF*2-3,sy:.18,sz:.3,color:col}]);
+  inst(G.flower,matB,[{x:-(HALF-4),y:wood?9.5:13,z:z,sx:2.2,color:col},{x:HALF-4,y:wood?9.5:13,z:z,sx:2.2,color:col},{x:0,y:wood?9.5:13,z:z,sx:2.2,color:col}]);
+}
+function crystalcave(zi){
+  var Z=ZONES[zi],z0=-zi*ZLEN,cols=[0xb06aff,0x6af0ff,0xff6ad9,0x7aff9a];
+  var kp=spots(zi,22,1,2),kb=obstacles.length-kp.length;
+  inst(G.crystal,matB,kp.map(function(p,i){var s=rr(1.2,2.6);obstacles[kb+i].r=s*.8;return {x:p.x,z:p.z,sx:s,sy:s*rr(1,2),sz:s,ry:rr(0,6),color:pick(cols)};}));
+  var wc=[];for(var i=0;i<46;i++){var sd=i%2?1:-1;wc.push({x:sd*(HALF+rr(-1,3)),z:z0-rr(2,ZLEN-2),sx:rr(1,2.4),sy:rr(1.2,3.6),ry:rr(0,6),color:pick(cols)});}
+  inst(G.crystal,matB,wc);
+  inst(G.crystal,matP,spots(zi,14,.8,1.5).map(function(p){var s=rr(1,2);obstacles[obstacles.length-1].r=obstacles[obstacles.length-1].r;return {x:p.x,z:p.z,sx:s,sy:s*rr(1,2.2),color:pick([0x4a4466,0x5a5478,0x3a3456])};}));
+  inst(G.flat,matB,deco(zi,30).map(function(p){return {x:p.x,y:.05,z:p.z,sx:rr(.4,.9),sy:.1,sz:rr(.4,.9),color:pick([0x6af0ff,0xb06aff])};}));
+  for(var a=0;a<3;a++)archway(zi,z0-30-a*42,0xb06aff,false);
+  inst(G.tuft,matB,deco(zi,120).map(function(p){return {x:p.x,z:p.z,sx:rr(.5,.9),sy:rr(.6,1.4),color:pick([0x6af0ff,0xff6ad9,0xb06aff])};}));
+  rocks(zi,14,[0x4a4466,0x5a5478,0x3a3456],.9,1.9);
+}
+function mines(zi){
+  var Z=ZONES[zi],z0=-zi*ZLEN,sl=[],i;
+  for(var z=z0-1.2;z>z0-ZLEN;z-=2)sl.push({x:0,y:.04,z:z,sx:3.6,sy:.1,sz:.5,color:0x6a4a2a});
+  sl.push({x:-1.2,y:.12,z:z0-ZLEN/2,sx:.14,sy:.12,sz:ZLEN,color:0x9aa0a8},{x:1.2,y:.12,z:z0-ZLEN/2,sx:.14,sy:.12,sz:ZLEN,color:0x9aa0a8});
+  inst(G.cbox,matP,sl);
+  for(var a=0;a<5;a++)archway(zi,z0-24-a*28,0xffc83d,true);
+  var gw=[];for(i=0;i<170;i++)gw.push({x:rr(-HALF,HALF),y:rr(23,26.6),z:z0-rr(1,ZLEN),sx:rr(.7,1.5),color:pick([0x7affb0,0x7aeaff,0xb0ff7a])});
+  inst(G.flower,matB,gw);
+  var mp=spots(zi,24,.9,1.6),mc=[],ms=[];
+  mp.forEach(function(p,k){var s=rr(.9,2.2);obstacles[obstacles.length-mp.length+k].r=.9*s;ms.push({x:p.x,z:p.z,sx:.6*s,sy:.6*s,color:0xf3e6c8});mc.push({x:p.x,y:2.1*s,z:p.z,sx:1.5*s,sy:.9*s,color:pick([0xff5d73,0x7affb0,0x7aeaff,0xffc83d,0xff8fc1])});});
+  inst(G.thin,matP,ms);inst(G.mound,matB,mc);
+  inst(G.rock,matB,spots(zi,6,.6,1.5).map(function(p){var s=rr(.5,.9);return {x:p.x,y:.5,z:p.z,sx:s,color:0xffc83d};}));
+  inst(G.tuft,matB,deco(zi,120).map(function(p){return {x:p.x,z:p.z,sx:rr(.5,.9),sy:rr(.5,1.1),color:pick([0x7affb0,0x7aeaff])};}));
+  rocks(zi,16,[0x4a3a2a,0x5a4a38,0x3a2e20],.9,2);
+}
+var BUILD=[forest,savanna,shore,frost,candy,lava,skyk,bay,shrine,grove,keep,peaks,space,orcs,treetop,treetop,treetop,crystalcave,mines];
 
 /* arches with signs */
 function signTex(zi){
@@ -689,12 +799,12 @@ function signSprite(text,bg,w,h,font){
   /* beacons so both places can be seen from far away */
   var bg=new THREE.CylinderGeometry(.25,.25,40,8,1,true).translate(0,20,0);
   [[PEN.x,PEN.z,0xffe27a],[STORE.x,STORE.z,0xb59bff]].forEach(function(b){var m=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:b[2],transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}));m.position.set(b[0],0,b[1]);scene.add(m);});
-  var hs=signSprite('SAFE ZONE','#2dbb7a',8,2.4,84);hs.position.set(0,9,84);scene.add(hs);
+  var hs=signSprite('SAFE ZONE','#2dbb7a',8,2.4,84);hs.position.set(0,14,84);scene.add(hs);
   /* trees and flowers */
   var tp=[],tc=[];
   for(var t=0;t<300&&tp.length<22;t++){
     var x=rr(-HALF+3,HALF-3),z=rr(14,SBACK-4);
-    if(Math.abs(x)<6||Math.hypot(x-STORE.x,z-STORE.z)<11||Math.hypot(x-PEN.x,z-PEN.z)<11||!free(x,z,2))continue;
+    if(Math.abs(x)<6||Math.hypot(x-STORE.x,z-STORE.z)<11||Math.hypot(x-PEN.x,z-PEN.z)<11||z>66||!free(x,z,2))continue;
     var s=rr(.9,1.4);tp.push({x:x,z:z,sx:s,color:0x8a5a35});tc.push({x:x,y:3.1*s,z:z,sx:s,color:pick([0x57d37a,0x3fae55,0x6fe08a])});obstacles.push({x:x,z:z,r:.7});
   }
   inst(G.trunk,matP,tp);inst(G.ball,matP,tc);
@@ -703,7 +813,7 @@ function signSprite(text,bg,w,h,font){
 })();
 
 /* realms: three separate parts of the valley. Portals in the Safe Zone lead into the two upper realms. */
-var RZ=[0,-ZLEN*7,-ZLEN*9,-ZLEN*11,-ZLEN*12,-ZLEN*13];
+var RZ=[0,-ZLEN*7,-ZLEN*9,-ZLEN*11,-ZLEN*12,-ZLEN*13,-ZLEN*14,-ZLEN*15,-ZLEN*16,-ZLEN*17,-ZLEN*18];
 function realmAt(z){for(var r=RZ.length-1;r>0;r--)if(z<RZ[r])return r;return 0;}
 function realmBounds(z){var r=realmAt(z);return [r===RZ.length-1?-ZLEN*NZ+6:RZ[r+1]+3,r===0?SBACK:RZ[r]-3];}
 var PORTALS=[
@@ -711,7 +821,12 @@ var PORTALS=[
   {x:-10,z:96,need:4.0,name:'Mythic Realm',col:0xc86bff,col2:0xffd23f},
   {x:0,z:96,need:6.0,name:'Shadow Peaks',col:0x7affc0,col2:0xffffff},
   {x:10,z:96,need:12,name:'Star Fields',col:0x4a6aff,col2:0xff5ad9},
-  {x:20,z:96,need:18,name:'Orc Wastes',col:0x9aff3a,col2:0xff3a3a}
+  {x:20,z:96,need:18,name:'Orc Wastes',col:0x9aff3a,col2:0xff3a3a},
+  {x:-20,z:76,need:22,name:'Treetop Village',col:0x7aff7a,col2:0xffd23f},
+  {x:-10,z:76,need:28,name:'Moonlit Canopy',col:0x7a9aff,col2:0xffe27a},
+  {x:0,z:76,need:36,name:'Redwood Heights',col:0xff8a3a,col2:0xffd23f},
+  {x:10,z:76,need:46,name:'Crystal Tunnels',col:0xb06aff,col2:0x6af0ff},
+  {x:20,z:76,need:60,name:'Glowworm Mines',col:0x7aff9a,col2:0xffffff}
 ];
 PORTALS.forEach(function(q,k){q.tx=-7;q.tz=RZ[k+1]-14;});
 var HOMES=PORTALS.map(function(q,k){return {x:7,z:RZ[k+1]-14,r:k+1};});
@@ -806,7 +921,12 @@ var ART=[
  [0x6a6a7a,0xb0b0c0,'patch'],[0xff6a1a,0xffd23f,'stripes'],[0x3a6a4a,0xb0ff7a,'scale'],[0x8a8a8a,0x4a4a4a,'spots'],[0xffc21a,0xff6a1a,'scale'],[0x5a2a6a,0xffd23f,'scale'],
  [0x8a9a8a,0x5a6a5a,'patch'],[0x6a6a7a,0xd0d0d8,'stripes'],[0x2a2a30,0xff3a3a,'spots'],[0xd8e8f0,0x8ac8ff,'tummy'],[0x9a7a4a,0xf4e6c8,'tummy'],[0x8ac8e8,0xffffff,'scale'],
  [0x7aff9a,0x1a2a1a,'spots'],[0xb06aff,0xff7ad9,'tummy'],[0xff5ad0,0x40f0ff,'patch'],[0x9aff3a,0x2a4a1a,'stripes'],[0xc0c8d8,0xff4a4a,'patch'],[0x6a3aa8,0x7af0ff,'spots'],
- [0x6aa04a,0x3a5a2a,'patch'],[0x4a8a3a,0x1a1a1a,'stripes'],[0x8a5a3a,0xf4e6c8,'tummy'],[0x7a9a3a,0xff3a3a,'patch'],[0x8a8a98,0x4a4a58,'scale'],[0x5a7a2a,0xffd23f,'scale']
+ [0x6aa04a,0x3a5a2a,'patch'],[0x4a8a3a,0x1a1a1a,'stripes'],[0x8a5a3a,0xf4e6c8,'tummy'],[0x7a9a3a,0xff3a3a,'patch'],[0x8a8a98,0x4a4a58,'scale'],[0x5a7a2a,0xffd23f,'scale'],
+ [0xc9894a,0xf3dcb8,'tummy'],[0xe08a3a,0xfff0d0,'tummy'],[0x7a6040,0xf3e2bd,'patch'],[0x7a4a2a,0xf0cfa0,'tummy'],[0x8a8a8a,0x2a2a30,'stripes'],[0x6a4a2a,0xd9b48a,'scale'],
+ [0x3a3a5a,0xffe27a,'spots'],[0x7a6aa8,0xfff0d0,'patch'],[0x2a2a3a,0xb0c0ff,'stripes'],[0xc8d0e0,0x6a7a9a,'tummy'],[0x9a6a3a,0xffffff,'spots'],[0x5a6a8a,0xe0e8ff,'tummy'],
+ [0xb06a3a,0xf4e6c8,'stripes'],[0xc4642a,0xffe0b0,'tummy'],[0x9a4a2a,0xe0b080,'tummy'],[0x7a4a2a,0xd9c4a0,'patch'],[0xa08a6a,0x6a5a3a,'spots'],[0xe0a03a,0x2a1a10,'spots'],
+ [0x8a8aa8,0xffb3c1,'tummy'],[0xb06aff,0xffffff,'stripes'],[0x4a3a6a,0xb06aff,'patch'],[0x3a2a5a,0x6af0ff,'spots'],[0x6af0b0,0x3a2a6a,'scale'],[0x9a9ac0,0x6af0ff,'patch'],
+ [0xe0402a,0xffffff,'spots'],[0x7aff9a,0x1a3a2a,'stripes'],[0x4a8a6a,0xffd23f,'scale'],[0x8a3a2a,0xffd23f,'patch'],[0xc89a5a,0x7aff9a,'tummy'],[0x3a5a4a,0x7aff9a,'scale']
 ];
 function hx(n){return '#'+('000000'+n.toString(16)).slice(-6);}
 /* every egg is painted to look like the animal inside, with cartoon eyes */
@@ -1018,10 +1138,69 @@ var CREATURES=[
   part(U.cone,0xf4eede,false,mir(.3,1.5,-1.45,.07,.3,.07,0,0,.1)),
   part(U.sph,0,true,mir(1.05,1.1,-.35,.38,.5,.38)),
   part(U.cyl,0x4a3a2a,false,lm(1.6,1.0,-1.0,.14,1.9,.14,Math.PI/2.4)),
-  part(U.box,0x8a8a98,false,lm(1.6,1.0,-1.9,.12,.7,.5,Math.PI/2.4))]
+  part(U.box,0x8a8a98,false,lm(1.6,1.0,-1.9,.12,.7,.5,Math.PI/2.4))],
+ /* fuzzy hooded treetop warrior */
+ [part(U.sph,0,true,lm(0,.9,0,.85,.9,.8)),
+  part(U.sph,0,true,lm(0,1.85,-.2,.7,.65,.65)),
+  part(U.sph,0x8a4a2a,false,lm(0,2.0,-.02,.8,.62,.72)),
+  part(U.cone,0x8a4a2a,false,lm(0,2.75,.12,.3,.6,.3,-.3)),
+  part(U.sph,0,true,mir(.55,2.4,-.2,.2,.2,.1)),
+  part(U.sph,0xf3dcb8,false,lm(0,1.7,-.7,.38,.3,.2)),
+  part(U.sph,0x3a2a2a,false,lm(0,1.78,-.88,.1,.08,.07)),
+  part(U.sph,0xffffff,false,mir(.25,1.95,-.72,.14,.16,.1)),
+  part(U.sph,EYE,false,mir(.25,1.94,-.8,.07,.09,.05)),
+  part(U.sph,0,true,mir(.9,.95,-.2,.22,.45,.22,0,0,-.2)),
+  part(U.sph,0,true,mir(.35,.15,-.2,.3,.17,.4)),
+  part(U.cyl,0x7a5a3a,false,lm(1.3,1.3,-.5,.07,2.8,.07)),
+  part(U.cone,0xcfd8e0,false,lm(1.3,2.8,-.5,.13,.4,.13))],
+ /* owl */
+ [part(U.sph,0,true,lm(0,1.0,0,.9,1.1,.8)),
+  part(U.sph,0xfff0d0,false,lm(0,.95,-.3,.62,.85,.45)),
+  part(U.sph,0,true,lm(0,2.0,-.1,.85,.7,.7)),
+  part(U.cone,0,true,mir(.5,2.65,-.1,.14,.4,.14,0,0,.4)),
+  part(U.sph,0xffffff,false,mir(.35,2.05,-.62,.3,.3,.12)),
+  part(U.sph,0xffd23f,false,mir(.35,2.05,-.68,.21,.21,.08)),
+  part(U.sph,EYE,false,mir(.35,2.05,-.74,.11,.11,.06)),
+  part(U.cone,0xffa63d,false,lm(0,1.85,-.8,.14,.3,.14,-Math.PI/2)),
+  part(U.sph,0,true,mir(.85,1.1,.05,.18,.7,.45,0,0,-.25)),
+  part(U.sph,0xffa63d,false,mir(.3,.1,-.3,.28,.09,.4))],
+ /* flying squirrel */
+ [part(U.sph,0,true,lm(0,.9,0,.7,.75,.9)),
+  part(U.sph,0xfff0d0,false,lm(0,.85,-.3,.5,.55,.5)),
+  part(U.sph,0,true,lm(0,1.7,-.5,.6,.55,.55)),
+  part(U.sph,0,true,mir(.3,2.25,-.4,.15,.25,.1)),
+  part(U.sph,0xffffff,false,mir(.22,1.8,-.98,.12,.14,.08)),
+  part(U.sph,EYE,false,mir(.22,1.79,-1.05,.065,.08,.05)),
+  part(U.sph,0x3a2020,false,lm(0,1.65,-1.06,.08,.07,.06)),
+  part(U.sph,0,true,lm(0,1.3,1.1,.45,1.0,.6,.5)),
+  part(U.sph,0xfff0d0,false,lm(0,2.2,1.5,.33,.4,.4)),
+  part(U.sph,0xf4d8a8,false,mir(.95,1.0,-.05,.55,.07,.75,0,0,-.15)),
+  part(U.sph,0,true,mir(.3,.15,-.4,.25,.17,.35))],
+ /* gem mole with miner helmet */
+ [part(U.sph,0,true,lm(0,.85,0,.9,.8,1.0)),
+  part(U.sph,0,true,lm(0,1.1,-.9,.55,.5,.6)),
+  part(U.cone,0xffb3c1,false,lm(0,1.0,-1.5,.2,.5,.2,-Math.PI/2)),
+  part(U.sph,EYE,false,mir(.2,1.3,-1.25,.06,.06,.05)),
+  part(U.sph,0xd9c8b0,false,mir(.8,.45,-.8,.3,.22,.5)),
+  part(U.cone,0xf4eede,false,mir(.8,.3,-1.3,.07,.35,.07,-Math.PI/2)),
+  part(U.cone,0xb06aff,false,[lm(0,1.7,.1,.18,.7,.18,.2),lm(.3,1.6,.4,.15,.55,.15,.1,0,-.3),lm(-.3,1.6,.4,.15,.5,.15,0,0,.3)]),
+  part(U.cone,0x6af0ff,false,lm(0,1.5,.7,.15,.5,.15)),
+  part(U.sph,0xffd23f,false,lm(0,1.55,-.85,.4,.22,.45)),
+  part(U.sph,0xffffff,false,lm(0,1.55,-1.15,.12,.1,.08)),
+  part(U.sph,0,true,mir(.4,.15,.3,.28,.15,.4))],
+ /* walking mushroom */
+ [part(U.cyl,0xf3e6c8,false,lm(0,.9,0,.6,1.5,.6)),
+  part(U.sph,0,true,lm(0,2.0,0,1.3,.7,1.3)),
+  part(U.sph,0xffffff,false,[lm(.5,2.45,-.3,.22,.1,.22),lm(-.6,2.3,.2,.2,.1,.2),lm(.1,2.65,.4,.2,.1,.2),lm(-.1,2.6,-.7,.18,.08,.18)]),
+  part(U.sph,0xffffff,false,mir(.2,1.3,-.55,.14,.17,.08)),
+  part(U.sph,EYE,false,mir(.2,1.29,-.62,.07,.09,.05)),
+  part(U.sph,0x6a2a2a,false,lm(0,1.0,-.58,.14,.07,.05)),
+  part(U.sph,0xffa0b8,false,mir(.38,1.1,-.5,.09,.06,.05)),
+  part(U.sph,0xf3e6c8,false,mir(.65,.9,0,.14,.4,.14,0,0,-.4)),
+  part(U.sph,0xf3e6c8,false,mir(.3,.15,-.1,.3,.17,.4))]
 ];
-var CBASE=[0xf4efe6,0xe9ad45,0xff6a3d,0x2f3e73,0xff4d6d,0xff7a1a,0xcfe8ff,0x3fd6b0,0xff9a3d,0xfff0ff,0xd23a3a,0x8a9a8a,0x7aff9a,0x6aa04a],GUM=[0xff4d6d,0x4dd2ff,0x7bd84d,0xffa63d,0xb184ff];
-var HOPAMP=[.45,.18,.1,.12,.2,.3,.15,.12,.3,.22,.15,.08,.35,.1],HOPRATE=[10,8,12,9,9,11,9,8,12,10,8,8,12,9],ROLL=[.06,.08,.1,.2,.1,.12,.1,.08,.1,.1,.06,.06,.12,.08];
+var CBASE=[0xf4efe6,0xe9ad45,0xff6a3d,0x2f3e73,0xff4d6d,0xff7a1a,0xcfe8ff,0x3fd6b0,0xff9a3d,0xfff0ff,0xd23a3a,0x8a9a8a,0x7aff9a,0x6aa04a,0xc9894a,0x7a6aa8,0xe08a3a,0x8a8aa8,0xe0402a],GUM=[0xff4d6d,0x4dd2ff,0x7bd84d,0xffa63d,0xb184ff];
+var HOPAMP=[.45,.18,.1,.12,.2,.3,.15,.12,.3,.22,.15,.08,.35,.1,.3,.15,.35,.12,.4],HOPRATE=[10,8,12,9,9,11,9,8,12,10,8,8,12,9,11,10,12,9,10],ROLL=[.06,.08,.1,.2,.1,.12,.1,.08,.1,.1,.06,.06,.12,.08,.1,.08,.1,.1,.12];
 var CMAX=40,gdummy=new THREE.Object3D(),gmat=new THREE.Matrix4(),gcol=new THREE.Color(),gred=new THREE.Color(0xff2d2d);
 gdummy.rotation.order='YXZ';
 CREATURES.forEach(function(parts){parts.forEach(function(p){
@@ -1568,10 +1747,13 @@ function updateCompass(){
 /* ---------- loop ---------- */
 var skyA=new THREE.Color(),skyB=new THREE.Color(),fogA=new THREE.Color(),fogB=new THREE.Color();
 var SC=ZONES.map(function(z){return new THREE.Color(z.sky);}),FC=ZONES.map(function(z){return new THREE.Color(z.fog);});
+var ZLUM=ZONES.map(function(z){return z.lum||1;}),ZFAR=ZONES.map(function(z){return z.style==='cave'?90:z.style==='tree'?150:175;}),ZNEAR=ZONES.map(function(z){return z.style==='cave'?6:28;});
 function env(z){
   var t=-z/ZLEN,u=clamp(t-.5,0,NZ-1),i0=Math.min(NZ-1,Math.floor(u)),i1=Math.min(NZ-1,i0+1),k=smooth(u-i0);
   skyA.copy(SC[i0]).lerp(SC[i1],k);fogA.copy(FC[i0]).lerp(FC[i1],k);
   scene.background.copy(skyA);scene.fog.color.copy(fogA);
+  var lm0=ZLUM[i0]+(ZLUM[i1]-ZLUM[i0])*k;hemi.intensity=.95*lm0;sun.intensity=sunI*lm0;
+  scene.fog.far=ZFAR[i0]+(ZFAR[i1]-ZFAR[i0])*k;scene.fog.near=ZNEAR[i0]+(ZNEAR[i1]-ZNEAR[i0])*k;
 }
 var last=performance.now(),T=0,hudT=0,spawnT=0,saveT=0,started=false;
 var boostEl=$('#boost'),boostFill=$('#boostFill'),boostTxt=$('#boostTxt');
@@ -1582,13 +1764,13 @@ function fmtTime(t){t=Math.floor(t||0);var h=Math.floor(t/3600),m=Math.floor(t%3
 var clockEl=$('#clock');
 function updateBoostHud(){
   clockEl.textContent=fmtTime(S.time);
-  var rate=baseSpeed()/7.5*(pu.turbo>0?1.5:1);boostFill.style.width=Math.round(clamp((rate-1)/17,0,1)*100)+'%';
+  var rate=baseSpeed()/7.5*(pu.turbo>0?1.5:1);boostFill.style.width=Math.round(clamp((rate-1)/59,0,1)*100)+'%';
   boostTxt.textContent='x'+rate.toFixed(1);
   boostEl.classList.toggle('on',boost>.02);
 }
 
 /* ---------- the coin vault: tap the coin counter ---------- */
-var VERSION='2026.12.27-e';
+var VERSION='2026.12.27-f';
 function showUpdate(){
   if(document.getElementById('upd'))return;var d=document.createElement('button');d.id='upd';d.textContent='New version ready. Tap to update';
   d.style.cssText='position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));padding:12px 20px;border:0;border-radius:999px;background:#2dbb7a;color:#fff;font:700 18px var(--font-display);box-shadow:0 4px 0 #1a7a4d';
@@ -1602,7 +1784,7 @@ function checkUpdate(){
 }
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate();});setInterval(checkUpdate,300000);
 var vaultOn=false,vScene=new THREE.Scene(),vCam=new THREE.PerspectiveCamera(60,1,.1,200),vAng=.6,vPitch=.42,vDist=24,vBuilt=false,vPile=null,vPets=[];
-var BIGN=[[1e27,'octillion'],[1e24,'septillion'],[1e21,'sextillion'],[1e18,'quintillion'],[1e15,'quadrillion'],[1e12,'trillion'],[1e9,'billion'],[1e6,'million']];
+var BIGN=[[1e36,'undecillion'],[1e33,'decillion'],[1e30,'nonillion'],[1e27,'octillion'],[1e24,'septillion'],[1e21,'sextillion'],[1e18,'quintillion'],[1e15,'quadrillion'],[1e12,'trillion'],[1e9,'billion'],[1e6,'million']];
 function bigWords(n){for(var i=0;i<BIGN.length;i++){if(n>=BIGN[i][0]){var v=n/BIGN[i][0];return (v>=100?Math.round(v):v>=10?v.toFixed(1).replace(/\.0$/,''):v.toFixed(2).replace(/0+$/,'').replace(/\.$/,''))+' '+BIGN[i][1];}}return Math.floor(n).toLocaleString('en-US');}
 function bigFull(n){n=Math.floor(n);if(n<1e6)return '';try{return BigInt(n).toLocaleString('en-US');}catch(e){return n.toLocaleString('en-US');}}
 function vaultBuild(){

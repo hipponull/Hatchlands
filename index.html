@@ -308,12 +308,12 @@ var TREADS=[
  {n:'Omega Tread',bonus:70.00,cost:1e40},
  {n:'Ultra Tread',bonus:100.00,cost:1e42},
  {n:'Absolute Tread',bonus:160.00,cost:1e46},
- {n:'Titan Tread',bonus:220.00,cost:1e50},
- {n:'Eon Tread',bonus:300.00,cost:1e54},
- {n:'Boundless Tread',bonus:420.00,cost:1e58},
- {n:'Limitless Tread',bonus:600.00,cost:1e62},
- {n:'Endless Tread',bonus:900.00,cost:1e66},
- {n:'Ultimate Tread',bonus:1300.00,cost:1e70}
+ {n:'Titan Tread',bonus:220.00,cost:1e48},
+ {n:'Eon Tread',bonus:300.00,cost:1e51},
+ {n:'Boundless Tread',bonus:420.00,cost:1e54},
+ {n:'Limitless Tread',bonus:600.00,cost:1e57},
+ {n:'Endless Tread',bonus:900.00,cost:1e60},
+ {n:'Ultimate Tread',bonus:1300.00,cost:1e63}
 ];
 
 /* ---------- save ---------- */
@@ -1240,16 +1240,16 @@ var PORTALS=[
   {x:0,z:86,need:150,name:'Sunken Atlantis',col:0x40d0d8,col2:0xffd23f},
   {x:10,z:86,need:200,name:'Dino Valley',col:0x9ac03a,col2:0xff7a1a},
   {x:20,z:86,need:260,name:'Pirate Cove',col:0xe0a03a,col2:0x1a1a24},
-  {x:-20,z:66,need:330,name:'Haunted Hollow',col:0x7aff9a,col2:0xb0a0ff},
-  {x:-10,z:66,need:430,name:"Pharaoh's Sands",col:0xffd23f,col2:0xe0a020},
-  {x:0,z:66,need:600,name:'Glacier Age',col:0x9adcff,col2:0xffffff},
-  {x:10,z:66,need:800,name:'Toy Factory',col:0xff6ad9,col2:0x4aa3ff},
-  {x:20,z:66,need:1000,name:'Dwarf Forge',col:0xff8a2a,col2:0xffd23f},
-  {x:-20,z:106,need:1300,name:'Moon Base',col:0x9ae8ff,col2:0xffffff,note:'Hold the purple button to fly your jetpack!'},
-  {x:-10,z:106,need:1700,name:'Giant Garden',col:0x58d27a,col2:0xff8a5a},
-  {x:0,z:106,need:2200,name:'Robot Junkyard',col:0xffa03a,col2:0x9aa0a8},
-  {x:10,z:106,need:2800,name:'Wizard Tower',col:0xb08aff,col2:0x7affee},
-  {x:20,z:106,need:3800,name:'Thunder Isles',col:0xffe27a,col2:0x4a5a70}
+  {x:-20,z:66,need:250,name:'Haunted Hollow',col:0x7aff9a,col2:0xb0a0ff},
+  {x:-10,z:66,need:320,name:"Pharaoh's Sands",col:0xffd23f,col2:0xe0a020},
+  {x:0,z:66,need:420,name:'Glacier Age',col:0x9adcff,col2:0xffffff},
+  {x:10,z:66,need:560,name:'Toy Factory',col:0xff6ad9,col2:0x4aa3ff},
+  {x:20,z:66,need:700,name:'Dwarf Forge',col:0xff8a2a,col2:0xffd23f},
+  {x:-20,z:106,need:850,name:'Moon Base',col:0x9ae8ff,col2:0xffffff,note:'Hold the purple button to fly your jetpack!'},
+  {x:-10,z:106,need:1050,name:'Giant Garden',col:0x58d27a,col2:0xff8a5a},
+  {x:0,z:106,need:1350,name:'Robot Junkyard',col:0xffa03a,col2:0x9aa0a8},
+  {x:10,z:106,need:1700,name:'Wizard Tower',col:0xb08aff,col2:0x7affee},
+  {x:20,z:106,need:2200,name:'Thunder Isles',col:0xffe27a,col2:0x4a5a70}
 ];
 PORTALS.forEach(function(q,k){q.tx=-7;q.tz=RZ[k+1]-14;});
 var HOMES=PORTALS.map(function(q,k){return {x:7,z:RZ[k+1]-14,r:k+1};});
@@ -1807,7 +1807,7 @@ var carryMesh=new THREE.Mesh(eggGeo,eggMatFor(0,0));carryMesh.visible=false;carr
 var carryHat=makeHat();carryHat.visible=false;carryMesh.add(carryHat);
 var zzzMat=signSprite('Zzz','#5a7fd6',2.4,.95,60).material,awakeMat=signSprite('GUARDIAN','#d63a52',3.6,1,58).material;
 function level(){return 1+totalFound();}
-function guardSpeed(zi){return Math.min(138,3.6+.2*level()+.9*zi+(zi>=14?(zi-13)*5:0));}
+function guardSpeed(zi){return Math.min(70,3.6+.15*level()+.7*zi+(zi>=14?(zi-13)*2.5:0));}
 /* one sleeping guardian per clutch of eggs */
 function createClutch(zi,x,z){
   var cl={zone:zi,x:x,z:z,eggs:[],regrow:0};
@@ -2384,7 +2384,7 @@ function updateBoostHud(){
 }
 
 /* ---------- the coin vault: tap the coin counter ---------- */
-var VERSION='2026.12.28-c';
+var VERSION='2026.12.29-a';
 function showUpdate(){
   if(document.getElementById('upd'))return;var d=document.createElement('button');d.id='upd';d.textContent='New version ready. Tap to update';
   d.style.cssText='position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));padding:12px 20px;border:0;border-radius:999px;background:#2dbb7a;color:#fff;font:700 18px var(--font-display);box-shadow:0 4px 0 #1a7a4d';

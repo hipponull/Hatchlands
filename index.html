@@ -142,6 +142,7 @@ body.alarm::after{content:'';position:fixed;inset:0;background:rgba(255,60,60,.3
 .trow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;background:#f2f5ff;border-radius:16px;margin-top:8px}
 .trow b{display:block;font:700 20px var(--font-display);color:var(--ink)}
 .trow span{font-size:15px;color:var(--ink-soft)}
+.pname{width:100%;box-sizing:border-box;min-height:58px;padding:0 16px;border-radius:16px;border:3px solid var(--panel-line);font:700 24px var(--font-display);color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text}
 .go.sm{min-height:50px;padding:0 20px;font-size:22px;border-radius:16px;box-shadow:0 5px 0 var(--leaf-deep);display:inline-flex;align-items:center;flex:none}
 .coin.mini{width:20px;height:20px;margin-right:8px;box-shadow:inset 0 0 0 2px #e8a100}
 @keyframes pulse{to{transform:scale(1.07)}}
@@ -325,17 +326,35 @@ var TREADS=[
 
 /* ---------- save ---------- */
 var SKEY='hatchlands-save-v1';
+/* Everyone who plays here. Each player keeps a whole game of their own; SKEY always mirrors the one playing now. */
+var PKEY=SKEY+'-players',ROS={cur:'',list:[]};
+function pid(){return Math.random().toString(36).slice(2,10);}
+function cleanName(n){return String(n==null?'':n).replace(/\s+/g,' ').trim().slice(0,16);}
+function escName(n){return String(n).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+function me(){for(var i=0;i<ROS.list.length;i++)if(ROS.list[i].id===ROS.cur)return ROS.list[i];return ROS.list[0];}
+function freeName(){var n=1;while(ROS.list.some(function(p){return p.name==='Player '+n;}))n++;return 'Player '+n;}
+function addPlayer(name,data){var p={id:pid(),name:cleanName(name)||freeName(),at:Date.now(),data:data||null};ROS.list.push(p);return p;}
+(function(){
+  try{var o=JSON.parse(localStorage.getItem(PKEY)||'null');if(o&&Array.isArray(o.list))ROS={cur:o.cur,list:o.list.filter(function(p){return p&&typeof p.id==='string'&&/^[a-z0-9]+$/.test(p.id);}).map(function(p){return {id:p.id,name:cleanName(p.name)||'Player',at:+p.at||0,data:p.data||null};})};}catch(e){}
+  /* first time with player lists: the game already on this device becomes the first player */
+  if(!ROS.list.length){var old=null;try{old=JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){}ROS.cur=addPlayer('Player 1',old).id;}
+  ROS.cur=me().id;
+})();
+function writeAll(){localStorage.setItem(PKEY,JSON.stringify(ROS));localStorage.setItem(SKEY,JSON.stringify(S));}
+/* add players from a backup. Nobody already here is ever replaced. Returns how many were new */
+function mergePlayers(l){var n=0;l.forEach(function(q){if(ROS.list.some(function(p){return JSON.stringify(p.data)===JSON.stringify(q.data);}))return;
+  var nm=cleanName(q.name)||'Loaded game',base=nm,k=2;while(ROS.list.some(function(p){return p.name===nm;}))nm=base.slice(0,12)+' '+k++;addPlayer(nm,q.data);n++;});return n;}
 function defSave(){return {coins:0,tread:0,found:ZONES.map(function(){return [0,0,0,0,0,0];}),tables:[2,3,4,5],tiers:ZONES.map(function(){return 0;}),fT:ZONES.map(function(){return [[0,0,0,0,0,0],[0,0,0,0,0,0]];}),time:0,pen:[],pets:[],maths:true,sound:true,right:0,started:false,view:'third',limit:0};}
 var S=defSave();
 function loadSave(data){
   try{
-    var raw=(data&&data.found)?data:JSON.parse(localStorage.getItem(SKEY)||'null');
+    var raw=(data&&data.found)?data:me().data;
     if(raw&&raw.found&&raw.found.length<=ZONES.length){var d=defSave();for(var k in d){if(raw[k]!==undefined)d[k]=raw[k];}if(raw.tread===undefined&&raw.boots)d.tread=Math.min(TREADS.length-1,raw.boots);d.tread=clamp(d.tread|0,0,TREADS.length-1);d.view='third';while(d.found.length<ZONES.length)d.found.push([0,0,0,0,0,0]);while(d.tiers.length<ZONES.length)d.tiers.push(0);while(d.fT.length<ZONES.length)d.fT.push([[0,0,0,0,0,0],[0,0,0,0,0,0]]);return d;}
   }catch(e){}
   return defSave();
 }
 var noSave=false;
-function save(){if(noSave)return;try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}}
+function save(){if(noSave)return;var p=me();p.data=S;p.at=Date.now();try{writeAll();}catch(e){}}
 function totalFound(){var n=0;S.found.forEach(function(z){z.forEach(function(v){n+=v;});});return n;}
 function level(){return 1+totalFound();}
 function baseSpeed(){return 7.5*(1+TREADS[S.tread].bonus)*(1+.04*Math.min(75,level()-1));}
@@ -2303,9 +2322,37 @@ function hatchPanel(zi,idx,isNew,coins,tr,unlocked){
     (totalFound()===TOTAL?'<p class="done" style="text-align:center">Album complete! You found every animal.</p>':'')+
     '<div class="actions center"><button class="go" data-act="close2">Keep going</button></div>');
 }
+/* put the outgoing player's game away and set the lands up for the next one */
+function switchTo(id,forget){
+  if(!forget)save();
+  var lim=S.limit;dropEgg();ROS.cur=id;S=loadSave();S.limit=lim; /* the play limit belongs to the device, so swapping players can't dodge it */
+  P.x=0;P.z=92;P.y=0;P.vx=P.vz=P.vy=0;P.down=0;P.yaw=0;P.pitch=-.2;boost=0;grace=2;dirty=false;quiz=null;pu.turbo=pu.shield=pu.dbl=0;
+  clutches.forEach(function(cl){cl.eggs.slice().forEach(removeEgg);cl.regrow=0;fillClutch(cl);});
+  save();setZone(zoneIdx(P.z));updateHud();updateViewLbl();refreshPen();updateBoostHud();
+}
+function playerLine(p){var d=p.data,n=0;if(d&&d.found)d.found.forEach(function(z){z.forEach(function(v){n+=v;});});return d&&d.started?n+(n===1?' animal, ':' animals, ')+fmtN(d.coins||0)+' coins':'New game';}
+function panelPlayers(msg){
+  save();
+  openPanel('<button class="x" data-act="start" aria-label="Close">'+X_ICON+'</button><h2 style="margin:0;font-size:26px">Who is playing?</h2>'+(msg?'<p class="done">'+msg+'</p>':'')+
+    ROS.list.slice().sort(function(a,b){return b.at-a.at;}).map(function(p){return '<div class="trow"><div style="flex:1;min-width:0"><b style="overflow-wrap:anywhere">'+escName(p.name)+'</b><span>'+playerLine(p)+(p.id===ROS.cur?' · playing now':'')+'</span></div>'+
+      '<button class="chip" style="min-width:50px;padding:0 10px" data-act="pname" data-id="'+p.id+'" aria-label="Rename '+escName(p.name)+'">✏️</button><button class="chip" style="min-width:50px;padding:0 10px" data-act="pdel" data-id="'+p.id+'" aria-label="Delete '+escName(p.name)+'">🗑</button><button class="go sm" data-act="pplay" data-id="'+p.id+'">Play</button></div>';}).join('')+
+    '<div class="actions center"><button class="go" data-act="pnew">+ New player</button></div>');
+  document.body.classList.add('menu');
+}
+function panelName(p){
+  openPanel('<h2 style="margin:0 0 10px;font-size:26px">'+(p?'Change name':'New player')+'</h2><input id="pn" class="pname" maxlength="16" autocomplete="off" autocapitalize="words" placeholder="Name" value="'+(p?escName(p.name):'')+'">'+
+    '<div class="actions"><button class="link" data-act="players">Cancel</button><button class="go" data-act="psave" data-id="'+(p?p.id:'')+'">'+(p?'Save':'Start')+'</button></div>');
+  var i=$('#pn');i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();card.querySelector('[data-act=psave]').click();}});i.focus();
+}
+function panelDelete(p){
+  openPanel('<h2 style="margin:0;font-size:30px">Are you sure?</h2><div class="trow"><div><b>'+escName(p.name)+'</b><span>'+playerLine(p)+'</span></div></div><p style="margin-top:12px">All of '+escName(p.name)+'’s animals, coins and treadmills will be gone for good.</p>'+
+    '<div class="actions"><button class="chip" data-act="pdelyes" data-id="'+p.id+'">Yes, delete</button><button class="go" data-act="players">No, keep</button></div>');
+}
+function playerOf(b){return ROS.list.filter(function(p){return p.id===b.dataset.id;})[0];}
 function panelStart(){
   var first=!S.started;
   openPanel((first?'<h1>Hatchlands</h1><p class="ver" style="text-align:left;margin:-6px 0 6px">Version '+VERSION+'</p><p>Run through the lands, find the glowing eggs and hatch every animal.</p>':'<h1 style="font-size:44px">Menu</h1><p class="ver" style="text-align:left;margin:-6px 0 6px">Version '+VERSION+'</p>')+
+    '<div class="trow"><div style="min-width:0"><b style="overflow-wrap:anywhere">'+escName(me().name)+'</b><span>'+(ROS.list.length>1?ROS.list.length+' players saved here':'Playing now')+'</span></div><button class="go sm" data-act="players">Players</button></div>'+
     '<h2>Times tables to practise</h2><div class="chips">'+
     [2,3,4,5,6,7,8,9,10,11,12].map(function(n){return '<button class="chip" data-act="tbl" data-n="'+n+'" aria-pressed="'+(S.tables.indexOf(n)>=0)+'">'+n+'×</button>';}).join('')+'</div>'+
     '<div class="row"><span>Maths questions</span><button class="chip" data-act="maths" aria-pressed="'+S.maths+'">'+(S.maths?'On':'Off')+'</button></div>'+
@@ -2314,7 +2361,7 @@ function panelStart(){
     '<div class="row"><span>Backup</span><span><button class="chip" data-act="backup">Save to Files</button> <button class="chip" data-act="restore">Load</button></span></div>'+
     '<p class="ver" style="text-align:left;margin:4px 0 8px">On this device now: '+totalFound()+' animals, '+fmtN(S.coins)+' coins</p>'+
     '<div class="how"><b>Left thumb</b> walks. <b>Right thumb</b> looks around. The <b>purple button</b> jumps. Treadmills make you faster. Hatched animals pay you coins again and again. Each nest has one sleepy <b>guardian</b>. Grab an egg and it wakes up and chases you! Run the egg to the <b>pen</b> in the Safe Zone. It hatches into an animal after 2 or 4 minutes, and animals in your pen keep earning coins. From level 4, Santa-hat eggs go to the <b>reindeer</b> for power-ups. Buy faster treadmills at the <b>store</b> by solving two sums.</div>'+
-    '<div class="actions"><button class="link" data-act="reset">Start again from zero</button><button class="go" data-act="play">'+(first?'Play':'Resume')+'</button></div>');
+    '<div class="actions"><button class="link" data-act="players">Change player</button><button class="go" data-act="play">'+(first?'Play':'Resume')+'</button></div>');
   document.body.classList.add('menu');
 }
 function panelAlbum(zi){
@@ -2351,7 +2398,7 @@ function doBuy(i){
 function flashBtn(b,t){if(!b)return;var o=b.dataset.o||b.textContent;b.dataset.o=o;b.textContent=t;setTimeout(function(){b.textContent=o;},2500);}
 var handlers={
   backup:function(b){
-    save();var txt=JSON.stringify({hatchlands:1,saved:new Date().toISOString(),data:S}),name='Hatchlands-backup.json';
+    save();var txt=JSON.stringify({hatchlands:1,saved:new Date().toISOString(),data:S,players:ROS.list.map(function(p){return {name:p.name,data:p.data};})}),name='Hatchlands-backup.json';
     var file=null;try{file=new File([txt],name,{type:'application/json'});}catch(e){}
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Hatchlands backup'}).catch(function(){});return;}
     try{var u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);flashBtn(b,'Saved');}
@@ -2361,10 +2408,10 @@ var handlers={
     var i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain,*/*';i.style.cssText='position:fixed;left:-9999px;opacity:0';document.body.appendChild(i);
     i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;var r=new FileReader();
       r.onload=function(){try{var o=JSON.parse(r.result),d=o&&o.data?o.data:o;
-        if(!d||!d.found||typeof d.coins!=='number')throw 0;
-        var n=0;d.found.forEach(function(z){z.forEach(function(v){n+=v;});});
-        noSave=true;localStorage.setItem(SKEY,JSON.stringify(d));
-        flashBtn(b,'Loaded '+n+' animals, '+fmtN(d.coins)+' coins');setTimeout(function(){location.reload();},2200);
+        var ok=function(q){return q&&Array.isArray(q.found)&&q.found.every(Array.isArray)&&typeof q.coins==='number';};
+        var l=o&&Array.isArray(o.players)?o.players.filter(function(p){return p&&ok(p.data);}):ok(d)?[{name:'Loaded game',data:d}]:[];
+        if(!l.length)throw 0;
+        save();var n=mergePlayers(l);save();panelPlayers(n?'Loaded '+n+(n===1?' player.':' players.'):'Everyone in that file is already here.');
       }catch(e){flashBtn(b,'Not a Hatchlands backup');}};
       r.onerror=function(){flashBtn(b,'Could not read the file');};
       r.readAsText(f);};
@@ -2374,7 +2421,17 @@ var handlers={
   maths:function(b){S.maths=!S.maths;b.setAttribute('aria-pressed',S.maths);b.textContent=S.maths?'On':'Off';save();},
   sound:function(b){S.sound=!S.sound;b.setAttribute('aria-pressed',S.sound);b.textContent=S.sound?'On':'Off';save();if(S.sound){audio();sfx.pop();}},
   play:function(){audio();S.started=true;save();closePanel();showHint('Follow the path to the Mossy Forest, grab an egg from a sleeping guardian and bring it back to the pen');},
-  reset:function(b){if(b.dataset.armed){S=defSave();P.pitch=-.04;boost=0;save();updateHud();updateViewLbl();refreshPen();panelStart();}else{b.dataset.armed='1';b.textContent='Tap again to erase everything';}},
+  start:function(){panelStart();},
+  players:function(){panelPlayers();},
+  pnew:function(){panelName(null);},
+  pname:function(b){var p=playerOf(b);if(p)panelName(p);},
+  psave:function(b){var p=playerOf(b),n=cleanName($('#pn').value);if(p){if(n)p.name=n;panelPlayers();return;}var on=S.sound;p=addPlayer(n,null);switchTo(p.id);S.sound=on;save();panelStart();},
+  pplay:function(b){var p=playerOf(b);if(!p)return;if(p.id!==ROS.cur)switchTo(p.id);if(S.started)handlers.play();else panelStart();},
+  pdel:function(b){var p=playerOf(b);if(p)panelDelete(p);},
+  pdelyes:function(b){var p=playerOf(b);if(!p){panelPlayers();return;}
+    var was=p.id===ROS.cur;ROS.list.splice(ROS.list.indexOf(p),1);
+    if(was){if(!ROS.list.length)addPlayer('',null);var nx=ROS.list.slice().sort(function(a,c){return c.at-a.at;})[0];switchTo(nx.id,true);}
+    panelPlayers(escName(p.name)+' was deleted.');},
   close:function(){grace=Math.max(grace,2);closePanel();},
   store:function(){panelTread();},
   pu:function(b){var e=carried;if(!e||!e.santa)return;var k=b.dataset.k;pu[k]=k==='turbo'?60:k==='shield'?180:120;removeEgg(e);carryMesh.visible=false;carryHat.visible=false;allReturn();sfx.good();toast('Power-up on!');grace=Math.max(grace,1.5);closePanel();},
@@ -2485,7 +2542,7 @@ function updateBoostHud(){
 }
 
 /* ---------- the coin vault: tap the coin counter ---------- */
-var VERSION='2026.12.30-a';
+var VERSION='2026.12.31-a';
 function showUpdate(){
   if(document.getElementById('upd'))return;var d=document.createElement('button');d.id='upd';d.textContent='New version ready. Tap to update';
   d.style.cssText='position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));padding:12px 20px;border:0;border-radius:999px;background:#2dbb7a;color:#fff;font:700 18px var(--font-display);box-shadow:0 4px 0 #1a7a4d';

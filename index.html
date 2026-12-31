@@ -2542,18 +2542,35 @@ function updateBoostHud(){
 }
 
 /* ---------- the coin vault: tap the coin counter ---------- */
-var VERSION='2026.12.31-a';
+var VERSION='2026.12.31-b';
+function hideUpdate(){var d=document.getElementById('upd');if(d)d.remove();}
 function showUpdate(){
   if(document.getElementById('upd'))return;var d=document.createElement('button');d.id='upd';d.textContent='New version ready. Tap to update';
   d.style.cssText='position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top,0px));padding:12px 20px;border:0;border-radius:999px;background:#2dbb7a;color:#fff;font:700 18px var(--font-display);box-shadow:0 4px 0 #1a7a4d';
-  d.onclick=function(){save();var go=function(){location.reload();};
-    try{caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x);}));}).then(function(){return navigator.serviceWorker&&navigator.serviceWorker.getRegistrations();}).then(function(r){(r||[]).forEach(function(x){x.unregister();});}).then(go,go);}catch(e){go();}};
+  d.onclick=function(){save();location.replace(location.pathname+'?v='+encodeURIComponent(updV));};
   document.body.appendChild(d);
 }
-function checkUpdate(){
-  if(location.protocol.indexOf('http')!==0)return;
-  try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j&&j.v&&j.v!==VERSION)showUpdate();}).catch(function(){});}catch(e){}
+/* GitHub can go on serving the old page for some minutes after a release, though version.json is already new.
+   So fetch the new page first, make sure it really is the new one and keep it. Only then offer it. */
+var updV='';
+function checkUpdate(cb){
+  function say(r){if(cb)cb(r);}
+  if(location.protocol.indexOf('http')!==0){say('off');return;}
+  fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+    var v=j&&String(j.v||'');
+    if(!v||v<=VERSION){hideUpdate();say('same');return;}
+    if(v===updV){showUpdate();say('new');return;}
+    return fetch('index.html?v='+encodeURIComponent(v),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
+      if(t.indexOf("var VERSION='"+v+"'")<0){say('wait');return;}
+      function ready(){updV=v;showUpdate();say('new');}
+      if(!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller){ready();return;}
+      return caches.open('hatchlands-app').then(function(c){return c.put('index.html',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}));}).then(ready);
+    });
+  }).catch(function(){say('off');});
 }
+if(/^\?v=/.test(location.search)&&history.replaceState)history.replaceState(null,'',location.pathname); /* tidy up after an update */
+/* switch on offline play: without this the service worker never runs. Keep it. */
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){return r.update();}).catch(function(){});
 checkUpdate();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate();});setInterval(checkUpdate,300000);
 var vaultOn=false,vScene=new THREE.Scene(),vCam=new THREE.PerspectiveCamera(60,1,.1,200),vAng=.6,vPitch=.42,vDist=24,vBuilt=false,vPile=null,vPets=[];
 var BIGN=['','thousand','million','billion','trillion','quadrillion','quintillion','sextillion','septillion','octillion','nonillion','decillion','undecillion','duodecillion','tredecillion','quattuordecillion','quindecillion','sexdecillion','septendecillion','octodecillion','novemdecillion','vigintillion','unvigintillion','duovigintillion','trevigintillion','quattuorvigintillion'];
